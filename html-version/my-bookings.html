@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBook - My Bookings</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">Easy<span>Book</span></a>
+        <nav></nav>
+    </header>
+
+    <main>
+
+        <section class="panel">
+            <h1>My Bookings</h1>
+            <div id="message"></div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Route</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Seats</th>
+                            <th>Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookings"></tbody>
+                </table>
+            </div>
+            <p id="empty" class="empty" hidden>You have no bookings yet. <a href="book.html">Book a ticket</a></p>
+            <a href="book.html" class="btn">+ New Booking</a>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EasyBook. All rights reserved.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        const user = requireRole('passenger');
+        const tbody = document.getElementById('bookings');
+        const message = document.getElementById('message');
+
+        if (new URLSearchParams(window.location.search).get('booked')) {
+            showAlert(message, 'success', 'Your ticket is booked. Have a safe trip!');
+        }
+
+        function showBookings() {
+            const mine = user ? getBookings().filter((booking) => booking.userId === user.id) : [];
+            document.getElementById('empty').hidden = mine.length > 0;
+            tbody.innerHTML = mine.map((booking) => `
+                <tr>
+                    <td>${escapeHtml(booking.from)} &rarr; ${escapeHtml(booking.to)}</td>
+                    <td>${escapeHtml(booking.date)}</td>
+                    <td>${escapeHtml(booking.time)}</td>
+                    <td>${booking.seats}</td>
+                    <td>${formatRWF(booking.total)}</td>
+                    <td><button class="btn btn-small btn-danger" data-id="${escapeHtml(booking.id)}">Cancel</button></td>
+                </tr>`).join('');
+        }
+
+        tbody.addEventListener('click', (event) => {
+            const id = event.target.dataset.id;
+            if (id && confirm('Cancel this booking?')) {
+                cancelBooking(id);
+                showAlert(message, 'success', 'Booking cancelled.');
+                showBookings();
+            }
+        });
+
+        showBookings();
+    </script>
+
+</body>
+
+</html>

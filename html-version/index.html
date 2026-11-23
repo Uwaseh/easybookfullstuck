@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBook - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">Easy<span>Book</span></a>
+        <nav>
+            <a href="index.html" class="active">Home</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html">Login</a>
+            <a href="register.html">Register</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="welcome">
+            <h1 id="welcome-title">Welcome to EasyBook</h1>
+            <p>Book your bus ticket online and travel anywhere in Rwanda, without waiting in long queues.</p>
+            <a href="register.html" class="btn" id="welcome-btn">Create a free account</a>
+        </section>
+
+        <section>
+            <div class="panel">
+                <h2>Popular Routes</h2>
+                <label for="search">Search by town</label>
+                <input type="search" id="search" placeholder="e.g. Huye">
+            </div>
+        </section>
+
+        <section>
+            <div class="cards" id="routes"></div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EasyBook. All rights reserved.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        const user = currentUser();
+        const title = document.getElementById('welcome-title');
+        const welcomeBtn = document.getElementById('welcome-btn');
+
+        if (user && user.role === 'admin') {
+            title.textContent = 'Welcome back, ' + user.name.split(' ')[0];
+            welcomeBtn.textContent = 'Open the dashboard';
+            welcomeBtn.href = 'admin.html';
+        } else if (user) {
+            title.textContent = 'Welcome back, ' + user.name.split(' ')[0];
+            welcomeBtn.textContent = 'Book a ticket';
+            welcomeBtn.href = 'book.html';
+        }
+
+        const routesBox = document.getElementById('routes');
+        const search = document.getElementById('search');
+
+        function showRoutes() {
+            const text = search.value.trim().toLowerCase();
+            const routes = getRoutes().filter((route) =>
+                (route.from + ' ' + route.to).toLowerCase().includes(text));
+
+            if (routes.length === 0) {
+                routesBox.innerHTML = '<p class="panel">No routes found.</p>';
+                return;
+            }
+
+            routesBox.innerHTML = routes.map((route) => `
+                <article class="card">
+                    <h3>${escapeHtml(route.from)} &rarr; ${escapeHtml(route.to)}</h3>
+                    <p>Departures: ${escapeHtml(route.departures)}</p>
+                    <p class="price">${formatRWF(route.price)}</p>
+                    <a href="book.html?route=${encodeURIComponent(route.id)}" class="btn">Book Now</a>
+                </article>`).join('');
+        }
+
+        search.addEventListener('input', showRoutes);
+        showRoutes();
+    </script>
+
+</body>
+
+</html>

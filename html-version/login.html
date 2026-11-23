@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBook - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">Easy<span>Book</span></a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="contact.html">Contact</a>
+            <a href="login.html" class="active">Login</a>
+            <a href="register.html">Register</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="card form-box">
+            <h1>Login</h1>
+            <div id="message"></div>
+            <form id="login-form" novalidate>
+                <span class="hint">Login as</span>
+                <div class="role-switch">
+                    <label><input type="radio" name="role" value="passenger" checked> <span>Passenger</span></label>
+                    <label><input type="radio" name="role" value="admin"> <span>Admin</span></label>
+                </div>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" autocomplete="email">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password">
+
+                <button type="submit">Login</button>
+            </form>
+            <p>Don't have an account? <a href="register.html">Register here</a></p>
+
+            <div class="demo-box">
+                <strong>Demo accounts</strong><br>
+                Passenger: passenger@easybook.rw / pass123<br>
+                Admin: admin@easybook.rw / admin123
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EasyBook. All rights reserved.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const form = document.getElementById('login-form');
+        const message = document.getElementById('message');
+
+        if (params.get('role') === 'admin') {
+            form.querySelector('input[value="admin"]').checked = true;
+        }
+        if (params.get('next')) {
+            showAlert(message, 'error', 'Please login first.');
+        }
+        if (params.get('registered')) {
+            showAlert(message, 'success', 'Account created! You can now login.');
+        }
+
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const valid = validateForm(form, {
+                email: (value) => !value ? 'Enter your email.'
+                    : !PATTERNS.email.test(value) ? 'Enter a valid email, e.g. name@gmail.com.' : '',
+                password: (value) => !value ? 'Enter your password.' : '',
+            });
+            if (!valid) return;
+
+            const role = form.elements.role.value;
+            const error = login(form.elements.email.value, form.elements.password.value, role);
+            if (error) {
+                showAlert(message, 'error', error);
+                return;
+            }
+
+            // Only go back to a page on this site
+            const next = params.get('next');
+            const safeNext = next && /^[\w-]+\.html(\?[\w=&%-]*)?$/.test(next) ? next : null;
+            window.location.href = safeNext || (role === 'admin' ? 'admin.html' : 'my-bookings.html');
+        });
+    </script>
+
+</body>
+
+</html>

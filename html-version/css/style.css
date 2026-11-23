@@ -1,0 +1,508 @@
+/* EasyBook - stylesheet (shared by every page) */
+
+:root {
+    --navy: #023e5a;
+    --blue: #0077b6;
+    --yellow: #fad201;
+    --green: #20603d;
+    --red: #c0392b;
+    --ink: #1b2430;
+    --muted: #5b6878;
+    --line: #dde3ea;
+    --surface: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    line-height: 1.6;
+    color: var(--ink);
+    background: url("../images/Bus1.jpg") center / cover no-repeat fixed;
+    background-color: #f4f7fa;
+}
+
+/* Header and navigation */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 8%;
+    background: var(--navy);
+    border-bottom: 4px solid var(--yellow);
+}
+
+.logo {
+    color: #fff;
+    font-size: 1.6rem;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.logo span {
+    color: var(--yellow);
+}
+
+nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+}
+
+nav a {
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 20px;
+}
+
+nav a:hover,
+nav a.active {
+    background: var(--yellow);
+    color: var(--navy);
+}
+
+.nav-user {
+    color: #cfe3ef;
+    font-size: 0.9rem;
+    padding: 0 8px;
+}
+
+/* Hamburger button, only shown on small screens */
+.menu-toggle {
+    display: none;
+    margin: 0;
+    padding: 6px 12px;
+    background: transparent;
+    border: 2px solid var(--yellow);
+    color: var(--yellow);
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+/* Page content */
+main {
+    padding: 40px 8%;
+    min-height: 70vh;
+}
+
+h1 {
+    color: var(--navy);
+    margin-bottom: 12px;
+}
+
+h2 {
+    color: var(--navy);
+    margin-bottom: 8px;
+}
+
+section {
+    margin-bottom: 36px;
+}
+
+/* White box behind plain text so it stays readable on the photo */
+.panel {
+    background: var(--surface);
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.welcome {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: #fff;
+    padding: 50px 30px;
+    border-radius: 12px;
+}
+
+.welcome h1 {
+    color: #fff;
+}
+
+.welcome .btn {
+    margin-top: 16px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-weight: bold;
+}
+
+/* Cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    background: var(--surface);
+    padding: 24px;
+    border-radius: 12px;
+    border-top: 5px solid var(--blue);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.cards .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+}
+
+.price {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--green);
+    margin: 8px 0 14px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 20px;
+    background: var(--blue);
+    color: #fff;
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: var(--navy);
+    color: #fff;
+}
+
+.btn-small {
+    margin: 0;
+    padding: 4px 14px;
+    font-size: 0.9rem;
+}
+
+.btn-danger {
+    background: var(--red);
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #8e2a1f;
+}
+
+/* Login, register and booking box */
+.form-box {
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.form-box p {
+    margin-top: 16px;
+}
+
+/* Forms */
+form {
+    max-width: 500px;
+}
+
+label {
+    display: block;
+    font-weight: bold;
+    margin: 14px 0 6px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccd5df;
+    border-radius: 8px;
+    font: inherit;
+    background: #fff;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--blue);
+    border-color: var(--blue);
+}
+
+input.invalid,
+select.invalid,
+textarea.invalid {
+    border-color: var(--red);
+    background: #fdf1f0;
+}
+
+.error-msg {
+    display: block;
+    color: var(--red);
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+button {
+    margin-top: 16px;
+    padding: 10px 26px;
+    border: none;
+    border-radius: 20px;
+    background: var(--yellow);
+    color: var(--navy);
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(0.95);
+}
+
+/* "Passenger / Admin" choice on the login page */
+.role-switch {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.role-switch label {
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    padding: 10px;
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+    color: var(--muted);
+}
+
+.role-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+}
+
+.role-switch input:checked + span {
+    color: var(--navy);
+}
+
+.role-switch label:has(input:checked) {
+    border-color: var(--blue);
+    background: #e8f3fa;
+}
+
+.role-switch label:has(input:focus-visible) {
+    outline: 2px solid var(--blue);
+}
+
+/* Messages */
+.alert {
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 14px;
+}
+
+.alert-success {
+    background: #e3f4ea;
+    color: var(--green);
+}
+
+.alert-error {
+    background: #fdecea;
+    color: var(--red);
+}
+
+.demo-box {
+    margin-top: 18px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #f4f7fa;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+/* Tables */
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 520px;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    color: var(--muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+tbody tr:hover {
+    background: #f6f9fc;
+}
+
+.empty {
+    color: var(--muted);
+    padding: 16px 0;
+}
+
+/* Admin dashboard */
+.dash {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.dash-side {
+    position: sticky;
+    top: 100px;
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 20px 14px;
+}
+
+.dash-side h2 {
+    color: var(--yellow);
+    font-size: 1.1rem;
+    padding: 0 10px;
+}
+
+.dash-side a {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    padding: 9px 12px;
+    border-radius: 8px;
+    margin-top: 4px;
+}
+
+.dash-side a:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.dash-main > section {
+    scroll-margin-top: 100px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+}
+
+.stat {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 18px 20px;
+    border-left: 5px solid var(--blue);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.stat-value {
+    font-size: 1.9rem;
+    font-weight: bold;
+    color: var(--ink);
+    line-height: 1.2;
+}
+
+.route-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 0 14px;
+    max-width: none;
+    align-items: start;
+}
+
+.route-form button {
+    align-self: end;
+    margin-top: 14px;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #0d1b26;
+    color: #cfd8e3;
+}
+
+/* Tablets and phones */
+@media (max-width: 800px) {
+    header {
+        padding: 12px 16px;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    nav {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    nav.open {
+        display: flex;
+    }
+
+    nav a {
+        border-radius: 8px;
+    }
+
+    main {
+        padding: 24px 16px;
+    }
+
+    .welcome {
+        padding: 32px 20px;
+    }
+
+    .dash {
+        grid-template-columns: 1fr;
+    }
+
+    .dash-side {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 12px;
+    }
+
+    .dash-side h2 {
+        width: 100%;
+    }
+
+    .dash-side a {
+        margin: 0;
+    }
+}

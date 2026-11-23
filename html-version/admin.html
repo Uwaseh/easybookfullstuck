@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyBook - Admin Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <a href="index.html" class="logo">Easy<span>Book</span></a>
+        <nav></nav>
+    </header>
+
+    <main>
+        <div class="dash">
+
+            <aside class="dash-side">
+                <h2>Admin Panel</h2>
+                <a href="#overview">Overview</a>
+                <a href="#routes">Routes</a>
+                <a href="#bookings">Bookings</a>
+                <a href="#passengers">Passengers</a>
+            </aside>
+
+            <div class="dash-main">
+
+                <section id="overview">
+                    <div class="panel">
+                        <h1>Dashboard</h1>
+                        <p class="hint" id="today"></p>
+                    </div>
+                </section>
+
+                <section>
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-label">Routes</div>
+                            <div class="stat-value" id="stat-routes">0</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Passengers</div>
+                            <div class="stat-value" id="stat-passengers">0</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Bookings</div>
+                            <div class="stat-value" id="stat-bookings">0</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Revenue</div>
+                            <div class="stat-value" id="stat-revenue">0 RWF</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="routes" class="panel">
+                    <h2>Add a Route</h2>
+                    <div id="route-message"></div>
+                    <form id="route-form" class="route-form" novalidate>
+                        <div>
+                            <label for="from">From</label>
+                            <input type="text" id="from" placeholder="Kigali">
+                        </div>
+                        <div>
+                            <label for="to">To</label>
+                            <input type="text" id="to" placeholder="Huye">
+                        </div>
+                        <div>
+                            <label for="departures">Departure Times</label>
+                            <input type="text" id="departures" placeholder="06:00, 13:00">
+                        </div>
+                        <div>
+                            <label for="price">Price (RWF)</label>
+                            <input type="number" id="price" min="500" step="100" placeholder="3000">
+                        </div>
+                        <button type="submit">+ Add Route</button>
+                    </form>
+
+                    <h2 style="margin-top: 28px;">All Routes</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Route</th>
+                                    <th>Departures</th>
+                                    <th>Price</th>
+                                    <th>Bookings</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="routes-table"></tbody>
+                        </table>
+                    </div>
+                    <p id="routes-empty" class="empty" hidden>No routes yet. Add one above.</p>
+                </section>
+
+                <section id="bookings" class="panel">
+                    <h2>All Bookings</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Passenger</th>
+                                    <th>Route</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Seats</th>
+                                    <th>Total</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-table"></tbody>
+                        </table>
+                    </div>
+                    <p id="bookings-empty" class="empty" hidden>No bookings yet.</p>
+                </section>
+
+                <section id="passengers" class="panel">
+                    <h2>Passengers</h2>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Phone</th>
+                                    <th>Email</th>
+                                    <th>Bookings</th>
+                                </tr>
+                            </thead>
+                            <tbody id="passengers-table"></tbody>
+                        </table>
+                    </div>
+                    <p id="passengers-empty" class="empty" hidden>No passengers have registered yet.</p>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EasyBook. All rights reserved.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        requireRole('admin');
+
+        document.getElementById('today').textContent = new Date().toLocaleDateString('en-GB', {
+            weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+        });
+
+        function showDashboard() {
+            const routes = getRoutes();
+            const bookings = getBookings();
+            const passengers = getUsers().filter((user) => user.role === 'passenger');
+
+            // Stat tiles
+            document.getElementById('stat-routes').textContent = routes.length;
+            document.getElementById('stat-passengers').textContent = passengers.length;
+            document.getElementById('stat-bookings').textContent = bookings.length;
+            document.getElementById('stat-revenue').textContent =
+                formatRWF(bookings.reduce((sum, booking) => sum + booking.total, 0));
+
+            // Routes
+            document.getElementById('routes-empty').hidden = routes.length > 0;
+            document.getElementById('routes-table').innerHTML = routes.map((route) => `
+                <tr>
+                    <td>${escapeHtml(route.from)} &rarr; ${escapeHtml(route.to)}</td>
+                    <td>${escapeHtml(route.departures)}</td>
+                    <td>${formatRWF(route.price)}</td>
+                    <td>${bookings.filter((booking) => booking.routeId === route.id).length}</td>
+                    <td><button class="btn btn-small btn-danger" data-remove-route="${escapeHtml(route.id)}">Remove</button></td>
+                </tr>`).join('');
+
+            // Bookings, newest first
+            const sorted = [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+            document.getElementById('bookings-empty').hidden = bookings.length > 0;
+            document.getElementById('bookings-table').innerHTML = sorted.map((booking) => `
+                <tr>
+                    <td>${escapeHtml(booking.passengerName)}</td>
+                    <td>${escapeHtml(booking.from)} &rarr; ${escapeHtml(booking.to)}</td>
+                    <td>${escapeHtml(booking.date)}</td>
+                    <td>${escapeHtml(booking.time)}</td>
+                    <td>${booking.seats}</td>
+                    <td>${formatRWF(booking.total)}</td>
+                    <td><button class="btn btn-small btn-danger" data-cancel-booking="${escapeHtml(booking.id)}">Cancel</button></td>
+                </tr>`).join('');
+
+            // Passengers
+            document.getElementById('passengers-empty').hidden = passengers.length > 0;
+            document.getElementById('passengers-table').innerHTML = passengers.map((user) => `
+                <tr>
+                    <td>${escapeHtml(user.name)}</td>
+                    <td>${escapeHtml(user.phone)}</td>
+                    <td>${escapeHtml(user.email)}</td>
+                    <td>${bookings.filter((booking) => booking.userId === user.id).length}</td>
+                </tr>`).join('');
+        }
+
+        // Add a route
+        const routeForm = document.getElementById('route-form');
+        const routeMessage = document.getElementById('route-message');
+
+        routeForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const from = document.getElementById('from').value.trim();
+
+            const valid = validateForm(routeForm, {
+                from: (value) => !value ? 'Enter the starting town.'
+                    : !PATTERNS.name.test(value) ? 'Use letters only.' : '',
+                to: (value) => !value ? 'Enter the destination.'
+                    : !PATTERNS.name.test(value) ? 'Use letters only.'
+                    : value.toLowerCase() === from.toLowerCase() ? 'Must be different from "From".'
+                    : getRoutes().some((r) => r.from.toLowerCase() === from.toLowerCase() && r.to.toLowerCase() === value.toLowerCase())
+                        ? 'This route already exists.' : '',
+                departures: (value) => !value ? 'Enter at least one time.'
+                    : !PATTERNS.times.test(value) ? 'Use 24-hour times like 06:00, 13:00.' : '',
+                price: (value) => !value ? 'Enter a price.'
+                    : !/^\d+$/.test(value) || value < 500 || value > 50000 ? 'Price must be between 500 and 50,000 RWF.' : '',
+            });
+            if (!valid) return;
+
+            addRoute({
+                from: from,
+                to: document.getElementById('to').value.trim(),
+                departures: splitDepartures(document.getElementById('departures').value).join(', '),
+                price: Number(document.getElementById('price').value),
+            });
+            routeForm.reset();
+            showAlert(routeMessage, 'success', 'Route added. Passengers can book it now.');
+            showDashboard();
+        });
+
+        // Remove a route / cancel a booking
+        document.querySelector('.dash-main').addEventListener('click', (event) => {
+            const routeId = event.target.dataset.removeRoute;
+            const bookingId = event.target.dataset.cancelBooking;
+
+            if (routeId && confirm('Remove this route? Passengers will no longer be able to book it.')) {
+                removeRoute(routeId);
+                showAlert(routeMessage, 'success', 'Route removed.');
+                showDashboard();
+            }
+            if (bookingId && confirm('Cancel this booking?')) {
+                cancelBooking(bookingId);
+                showDashboard();
+            }
+        });
+
+        showDashboard();
+    </script>
+
+</body>
+
+</html>
