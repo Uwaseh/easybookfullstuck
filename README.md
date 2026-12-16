@@ -1,4 +1,4 @@
-# EasyBook — Online Bus Ticket Booking for Rwanda
+## EasyBook — Online Bus Ticket Booking for Rwanda##
 
 **Individual full-stack web application project** — ReactJS front end, Spring Boot REST API, Spring Data JPA, PostgreSQL.
 
@@ -304,5 +304,6 @@ A Postman collection with every request is in `easybook-backend/postman/`.
 - Login checks the password on the server (BCrypt), but there is no session token: the React app keeps the logged-in user in `localStorage` and sends ids. A production version would add Spring Security with JWT, so that only admins can change routes and passengers can only see their own bookings.
 - No online payment (for example MTN Mobile Money) and no seat-number selection yet.
 - The update (PUT) endpoints are not yet used by an "Edit" button in the React interface.
-#   e a s y b o o k f u l l s t u c k  
+#   e a s y b o o k f u l l s t u c k 
+ 
  
