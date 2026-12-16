@@ -1,8 +1,39 @@
-##EasyBook — Online Bus Ticket Booking for Rwanda##
+# EasyBook — Online Bus Ticket Booking for Rwanda
 
 **Individual full-stack web application project** — ReactJS front end, Spring Boot REST API, Spring Data JPA, PostgreSQL.
 
 **Student:** Aime Serge Tuyishime
+
+![Java](https://img.shields.io/badge/Java-17-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.0-brightgreen) ![React](https://img.shields.io/badge/React-19-blue) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791) ![Tests](https://img.shields.io/badge/tests-13%20passing-success)
+
+## Contents
+
+1. [Project definition](#1-project-definition)
+2. [Technologies](#2-technologies)
+3. [Architecture](#3-architecture)
+4. [Folder structure](#4-folder-structure)
+5. [Requirements](#5-requirements)
+6. [Database setup (PostgreSQL)](#6-database-setup-postgresql)
+7. [How to run](#7-how-to-run)
+8. [REST API](#8-rest-api)
+9. [Features and where to find them](#9-features-and-where-to-find-them)
+10. [Testing](#10-testing)
+11. [Limitations and future work](#11-limitations-and-future-work)
+
+## Quick start
+
+```
+# 1. Create an empty PostgreSQL database called "easybook" (pgAdmin), then:
+cd easybook-backend
+.\mvnw.cmd spring-boot:run
+
+# 2. In a second terminal:
+cd react-version
+npm install
+npm run dev
+```
+
+Open the address Vite prints (normally **http://localhost:5173**) and log in with `admin@easybook.rw` / `admin123`.
 
 ---
 
@@ -80,7 +111,7 @@ The repositories in `repository/` extend `JpaRepository<Entity, Long>` and use d
 WebTech/
 ├── README.md                          this file
 ├── docs/
-│   ├── EasyBook-Documentation.pdf     documentation with screenshots
+│   ├── Uwase_Honette_27628.pdf        documentation with screenshots
 │   ├── EasyBook-Documentation.html    the same document (source of the PDF)
 │   └── screenshots/                   every screenshot used in the documentation
 ├── easybook-backend/                  Spring Boot REST API
@@ -167,7 +198,8 @@ Start the **back end first**, then the front end, each in its own terminal.
 
 ```
 cd easybook-backend
-mvnw.cmd spring-boot:run          (Windows PowerShell / CMD)
+.\mvnw.cmd spring-boot:run        (Windows PowerShell)
+mvnw.cmd spring-boot:run          (Windows CMD)
 ./mvnw spring-boot:run            (Git Bash, macOS, Linux)
 ```
 
@@ -181,7 +213,7 @@ npm install                       (first time only)
 npm run dev
 ```
 
-Open **http://localhost:5173** in the browser.
+Open **http://localhost:5173** in the browser. If port 5173 is busy, Vite uses the next one (5174, 5175…). That's fine: the back end accepts requests from any `localhost` port (CORS setting `easybook.cors.allowed-origins` in `application.properties`).
 
 The front end calls `http://localhost:8080/api` by default. To use another address, create `react-version/.env` containing `VITE_API_URL=http://host:port/api`.
 
@@ -204,6 +236,15 @@ mvnw.cmd test
 ```
 
 Expected result: `Tests run: 13, Failures: 0, Errors: 0` and `BUILD SUCCESS`. The tests use an H2 in-memory database, so PostgreSQL does not need to be running and the real data is not touched.
+
+### 7.5 Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| *"Cannot reach the server. Is the backend running on port 8080?"* | Start the back end (7.1) and wait for `Started EasybookBackendApplication`. If it stops at startup, check that PostgreSQL is running and the password in `application.properties` is right. |
+| PowerShell: *"running scripts is disabled on this system"* when running `npm` | Use `npm.cmd run dev`, or run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
+| *"Port 8080 was already in use"* | Another copy of the back end is still running: close it, or change `server.port` and `VITE_API_URL`. |
+| `npm run dev` says *"Could not read package.json"* | Run it inside the `react-version` folder. |
 
 ---
 
@@ -295,7 +336,9 @@ A Postman collection with every request is in `easybook-backend/postman/`.
 | `rejectsBrokenJsonAndUnknownIds` | broken JSON or text id → 400, unknown id → 404 |
 | `savesContactMessageAndRejectsShortOne` | message saved; too-short message → 400 |
 
-**Manual end-to-end tests** with screenshots are in `docs/EasyBook-Documentation.pdf`.
+**Manual end-to-end tests** with screenshots are in [`docs/Uwase_Honette_27628.pdf`](docs/Uwase_Honette_27628.pdf). The screenshots on their own are in [`docs/screenshots/`](docs/screenshots/).
+
+**API tests in Postman:** import `easybook-backend/postman/EasyBook.postman_collection.json` (Postman → *Import*). It has one ready request for each of the 21 endpoints.
 
 ---
 
@@ -304,6 +347,3 @@ A Postman collection with every request is in `easybook-backend/postman/`.
 - Login checks the password on the server (BCrypt), but there is no session token: the React app keeps the logged-in user in `localStorage` and sends ids. A production version would add Spring Security with JWT, so that only admins can change routes and passengers can only see their own bookings.
 - No online payment (for example MTN Mobile Money) and no seat-number selection yet.
 - The update (PUT) endpoints are not yet used by an "Edit" button in the React interface.
-#   e a s y b o o k f u l l s t u c k 
- 
- 
