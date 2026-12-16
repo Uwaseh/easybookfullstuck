@@ -1,24 +1,33 @@
-import { useState } from 'react'
-import {
-  PATTERNS, addRoute, cancelBooking, formatRWF, getBookings, getRoutes, getUsers,
-  removeRoute, splitDepartures, validate,
-} from '../data.js'
+import { useCallback, useEffect, useState } from 'react'
+import * as api from '../api.js'
+import { PATTERNS, formatRWF, splitDepartures, validate } from '../data.js'
 import Field from '../components/Field.jsx'
 
 const EMPTY_ROUTE = { from: '', to: '', departures: '', price: '' }
+const EMPTY_DATA = { stats: null, routes: [], bookings: [], passengers: [], messages: [] }
 
 export default function AdminDashboard() {
   const [values, setValues] = useState(EMPTY_ROUTE)
   const [errors, setErrors] = useState({})
-  const [message, setMessage] = useState('')
-  const [, setVersion] = useState(0)
-  const refresh = () => setVersion((v) => v + 1)
+  const [message, setMessage] = useState(null)
+  const [data, setData] = useState(EMPTY_DATA)
+  const [loadError, setLoadError] = useState('')
 
-  const routes = getRoutes()
-  const bookings = getBookings()
-  const passengers = getUsers().filter((user) => user.role === 'passenger')
-  const revenue = bookings.reduce((sum, booking) => sum + booking.total, 0)
+  // Everything on this page comes from the backend; this loads it all again
+  const refresh = useCallback(() => {
+    Promise.all([api.getStats(), api.getRoutes(), api.getBookings(), api.getUsers('passenger'), api.getMessages()])
+      .then(([stats, routes, bookings, passengers, messages]) => {
+        setData({ stats, routes, bookings, passengers, messages })
+        setLoadError('')
+      })
+      .catch((e) => setLoadError(e.message))
+  }, [])
+
+  useEffect(refresh, [refresh])
+
+  const { stats, routes, bookings, passengers, messages } = data
   const newestFirst = [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+  const newestMessages = [...messages].sort((a, b) => b.sentAt.localeCompare(a.sentAt))
 
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -26,7 +35,7 @@ export default function AdminDashboard() {
     setValues({ ...values, [event.target.name]: event.target.value })
   }
 
-  function handleAddRoute(event) {
+  async function handleAddRoute(event) {
     event.preventDefault()
     const from = values.from.trim()
 
@@ -35,9 +44,7 @@ export default function AdminDashboard() {
         : !PATTERNS.name.test(value) ? 'Use letters only.' : '',
       to: (value) => !value ? 'Enter the destination.'
         : !PATTERNS.name.test(value) ? 'Use letters only.'
-        : value.toLowerCase() === from.toLowerCase() ? 'Must be different from "From".'
-        : routes.some((r) => r.from.toLowerCase() === from.toLowerCase() && r.to.toLowerCase() === value.toLowerCase())
-          ? 'This route already exists.' : '',
+        : value.toLowerCase() === from.toLowerCase() ? 'Must be different from "From".' : '',
       departures: (value) => !value ? 'Enter at least one time.'
         : !PATTERNS.times.test(value) ? 'Use 24-hour times like 06:00, 13:00.' : '',
       price: (value) => !value ? 'Enter a price.'
@@ -46,28 +53,38 @@ export default function AdminDashboard() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    addRoute({
-      from,
-      to: values.to.trim(),
-      departures: splitDepartures(values.departures).join(', '),
-      price: Number(values.price),
-    })
-    setValues(EMPTY_ROUTE)
-    setMessage('Route added. Passengers can book it now.')
+    try {
+      await api.addRoute({
+        from,
+        to: values.to.trim(),
+        departures: splitDepartures(values.departures).join(', '),
+        price: Number(values.price),
+      })
+      setValues(EMPTY_ROUTE)
+      setMessage({ type: 'success', text: 'Route added. Passengers can book it now.' })
+      refresh()
+    } catch (error) {
+      // e.g. { to: 'This route already exists.' }
+      setErrors(error.errors || {})
+      setMessage({ type: 'error', text: error.message })
+    }
+  }
+
+  // Runs a delete call, then shows the result and reloads the page data
+  async function remove(question, action, done) {
+    if (!confirm(question)) return
+    try {
+      await action()
+      setMessage({ type: 'success', text: done })
+    } catch (error) {
+      setMessage({ type: 'error', text: error.message })
+    }
     refresh()
   }
 
-  function handleRemoveRoute(id) {
-    if (!confirm('Remove this route? Passengers will no longer be able to book it.')) return
-    removeRoute(id)
-    setMessage('Route removed.')
-    refresh()
-  }
-
-  function handleCancelBooking(id) {
-    if (!confirm('Cancel this booking?')) return
-    cancelBooking(id)
-    refresh()
+  const scrollTo = (id) => (event) => {
+    event.preventDefault()
+    document.getElementById(id).scrollIntoView({ behavior: 'smooth' })
   }
 
   return (
@@ -75,15 +92,8 @@ export default function AdminDashboard() {
       <aside className="dash-side">
         <h2>Admin Panel</h2>
         {/* Scroll inside the page (plain #links would clash with the router's # URLs) */}
-        {['overview', 'routes', 'bookings', 'passengers'].map((id) => (
-          <a
-            key={id}
-            href={'#' + id}
-            onClick={(event) => {
-              event.preventDefault()
-              document.getElementById(id).scrollIntoView({ behavior: 'smooth' })
-            }}
-          >
+        {['overview', 'routes', 'bookings', 'passengers', 'messages'].map((id) => (
+          <a key={id} href={'#' + id} onClick={scrollTo(id)}>
             {id[0].toUpperCase() + id.slice(1)}
           </a>
         ))}
@@ -94,6 +104,7 @@ export default function AdminDashboard() {
           <div className="panel">
             <h1>Dashboard</h1>
             <p className="hint">{today}</p>
+            {loadError && <p className="alert alert-error" role="alert">{loadError}</p>}
           </div>
         </section>
 
@@ -101,26 +112,26 @@ export default function AdminDashboard() {
           <div className="stats">
             <div className="stat">
               <div className="stat-label">Routes</div>
-              <div className="stat-value">{routes.length}</div>
+              <div className="stat-value">{stats ? stats.routes : '...'}</div>
             </div>
             <div className="stat">
               <div className="stat-label">Passengers</div>
-              <div className="stat-value">{passengers.length}</div>
+              <div className="stat-value">{stats ? stats.passengers : '...'}</div>
             </div>
             <div className="stat">
               <div className="stat-label">Bookings</div>
-              <div className="stat-value">{bookings.length}</div>
+              <div className="stat-value">{stats ? stats.bookings : '...'}</div>
             </div>
             <div className="stat">
               <div className="stat-label">Revenue</div>
-              <div className="stat-value">{formatRWF(revenue)}</div>
+              <div className="stat-value">{stats ? formatRWF(stats.revenue) : '...'}</div>
             </div>
           </div>
         </section>
 
         <section id="routes" className="panel">
           <h2>Add a Route</h2>
-          {message && <p className="alert alert-success" role="status">{message}</p>}
+          {message && <p className={`alert alert-${message.type}`} role="status">{message.text}</p>}
           <form className="route-form" onSubmit={handleAddRoute} noValidate>
             <Field id="from" label="From" error={errors.from}>
               <input type="text" placeholder="Kigali" value={values.from} onChange={handleChange} />
@@ -157,7 +168,13 @@ export default function AdminDashboard() {
                     <td>{formatRWF(route.price)}</td>
                     <td>{bookings.filter((booking) => booking.routeId === route.id).length}</td>
                     <td>
-                      <button className="btn btn-small btn-danger" onClick={() => handleRemoveRoute(route.id)}>Remove</button>
+                      <button
+                        className="btn btn-small btn-danger"
+                        onClick={() => remove('Remove this route? Passengers will no longer be able to book it.',
+                          () => api.removeRoute(route.id), 'Route removed.')}
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -192,7 +209,12 @@ export default function AdminDashboard() {
                     <td>{booking.seats}</td>
                     <td>{formatRWF(booking.total)}</td>
                     <td>
-                      <button className="btn btn-small btn-danger" onClick={() => handleCancelBooking(booking.id)}>Cancel</button>
+                      <button
+                        className="btn btn-small btn-danger"
+                        onClick={() => remove('Cancel this booking?', () => api.cancelBooking(booking.id), 'Booking cancelled.')}
+                      >
+                        Cancel
+                      </button>
                     </td>
                   </tr>
                 ))}
@@ -227,6 +249,42 @@ export default function AdminDashboard() {
             </table>
           </div>
           {passengers.length === 0 && <p className="empty">No passengers have registered yet.</p>}
+        </section>
+
+        <section id="messages" className="panel">
+          <h2>Messages</h2>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>From</th>
+                  <th>Email</th>
+                  <th>Message</th>
+                  <th>Sent</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {newestMessages.map((msg) => (
+                  <tr key={msg.id}>
+                    <td>{msg.name}</td>
+                    <td>{msg.email}</td>
+                    <td>{msg.text}</td>
+                    <td>{msg.sentAt.slice(0, 16).replace('T', ' ')}</td>
+                    <td>
+                      <button
+                        className="btn btn-small btn-danger"
+                        onClick={() => remove('Delete this message?', () => api.removeMessage(msg.id), 'Message deleted.')}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {messages.length === 0 && <p className="empty">No messages yet.</p>}
         </section>
       </div>
     </div>

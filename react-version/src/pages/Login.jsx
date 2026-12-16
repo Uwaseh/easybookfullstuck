@@ -22,7 +22,9 @@ export default function Login() {
     setValues({ ...values, [event.target.name]: event.target.value })
   }
 
-  function handleSubmit(event) {
+  const [busy, setBusy] = useState(false)
+
+  async function handleSubmit(event) {
     event.preventDefault()
 
     const found = validate(values, {
@@ -33,7 +35,9 @@ export default function Login() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    const error = login(values.email, values.password, values.role)
+    setBusy(true)
+    const error = await login(values.email, values.password, values.role)
+    setBusy(false)
     if (error) {
       setMessage({ type: 'error', text: error })
       return
@@ -66,7 +70,7 @@ export default function Login() {
           <input type="password" autoComplete="current-password" value={values.password} onChange={handleChange} />
         </Field>
 
-        <button type="submit">Login</button>
+        <button type="submit" disabled={busy}>{busy ? 'Logging in...' : 'Login'}</button>
       </form>
       <p>Don't have an account? <Link to="/register">Register here</Link></p>
 

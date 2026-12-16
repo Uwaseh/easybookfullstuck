@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
-import { checkLogin, clearSession, loadSessionUser } from './data.js'
+import * as api from './api.js'
+import { clearSession, loadSessionUser, saveSessionUser } from './data.js'
 
 // Shares the logged-in user with every page
 const AuthContext = createContext(null)
@@ -7,10 +8,17 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(loadSessionUser)
 
-  function login(email, password, role) {
-    const result = checkLogin(email, password, role)
-    if (result.user) setUser(result.user)
-    return result.error || ''
+  // Asks the backend to check the email, password and role.
+  // Returns '' when the login worked, or the error message to show.
+  async function login(email, password, role) {
+    try {
+      const loggedIn = await api.login(email.trim(), password, role)
+      saveSessionUser(loggedIn)
+      setUser(loggedIn)
+      return ''
+    } catch (error) {
+      return error.message
+    }
   }
 
   function logout() {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { sendMessage } from '../api.js'
 import { PATTERNS, validate } from '../data.js'
 import Field from '../components/Field.jsx'
 
@@ -8,12 +9,14 @@ export default function Contact() {
   const [values, setValues] = useState(EMPTY)
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
 
   function handleChange(event) {
     setValues({ ...values, [event.target.name]: event.target.value })
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     const found = validate(values, {
@@ -26,8 +29,19 @@ export default function Contact() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    setValues(EMPTY)
-    setSent(true)
+    setBusy(true)
+    setMessage('')
+    setSent(false)
+    try {
+      await sendMessage({ name: values.name.trim(), email: values.email.trim(), text: values.text.trim() })
+      setValues(EMPTY)
+      setSent(true)
+    } catch (error) {
+      setErrors(error.errors || {})
+      setMessage(error.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -44,6 +58,7 @@ export default function Contact() {
       <section className="card">
         <h2>Send Us a Message</h2>
         {sent && <p className="alert alert-success" role="status">Thank you! Your message has been sent.</p>}
+        {message && <p className="alert alert-error" role="alert">{message}</p>}
         <form onSubmit={handleSubmit} noValidate>
           <Field id="name" label="Name" error={errors.name}>
             <input type="text" autoComplete="name" value={values.name} onChange={handleChange} />
@@ -57,7 +72,7 @@ export default function Contact() {
             <textarea rows="5" value={values.text} onChange={handleChange} />
           </Field>
 
-          <button type="submit">Send</button>
+          <button type="submit" disabled={busy}>{busy ? 'Sending...' : 'Send'}</button>
         </form>
       </section>
     </div>

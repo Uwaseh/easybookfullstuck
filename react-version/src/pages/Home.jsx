@@ -1,14 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
-import { formatRWF, getRoutes } from '../data.js'
+import { getRoutes } from '../api.js'
+import { formatRWF } from '../data.js'
 
 export default function Home() {
   const { user } = useAuth()
   const [search, setSearch] = useState('')
+  const [allRoutes, setAllRoutes] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    getRoutes().then(setAllRoutes).catch((e) => setError(e.message))
+  }, [])
 
   const text = search.trim().toLowerCase()
-  const routes = getRoutes().filter((route) => (route.from + ' ' + route.to).toLowerCase().includes(text))
+  const routes = (allRoutes || []).filter((route) => (route.from + ' ' + route.to).toLowerCase().includes(text))
 
   let button = <Link to="/register" className="btn">Create a free account</Link>
   if (user?.role === 'admin') button = <Link to="/admin" className="btn">Open the dashboard</Link>
@@ -32,7 +39,9 @@ export default function Home() {
 
       <section>
         <div className="cards">
-          {routes.length === 0 && <p className="panel">No routes found.</p>}
+          {error && <p className="alert alert-error" role="alert">{error}</p>}
+          {!error && allRoutes === null && <p className="panel">Loading routes...</p>}
+          {allRoutes !== null && routes.length === 0 && <p className="panel">No routes found.</p>}
           {routes.map((route) => (
             <article className="card" key={route.id}>
               <h3>{route.from} &rarr; {route.to}</h3>

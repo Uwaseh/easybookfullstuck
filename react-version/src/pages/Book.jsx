@@ -1,25 +1,34 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
-import { addBooking, formatRWF, getRoutes, splitDepartures, todayString, validate } from '../data.js'
+import { addBooking, getRoutes } from '../api.js'
+import { formatRWF, splitDepartures, todayString, validate } from '../data.js'
 import Field from '../components/Field.jsx'
 
 export default function Book() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const routes = getRoutes()
-
-  const chosen = routes.find((route) => route.id === params.get('route'))
-  const [values, setValues] = useState({
-    route: chosen ? chosen.id : '',
-    date: todayString(),
-    time: chosen ? splitDepartures(chosen.departures)[0] : '',
-    seats: '1',
-  })
+  const [routes, setRoutes] = useState([])
+  const [values, setValues] = useState({ route: '', date: todayString(), time: '', seats: '1' })
   const [errors, setErrors] = useState({})
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const route = routes.find((r) => r.id === values.route)
+  // Load the routes, then pick the one chosen on the Home page (?route=2)
+  useEffect(() => {
+    getRoutes()
+      .then((list) => {
+        setRoutes(list)
+        const chosen = list.find((r) => String(r.id) === params.get('route'))
+        if (chosen) {
+          setValues((v) => ({ ...v, route: String(chosen.id), time: splitDepartures(chosen.departures)[0] }))
+        }
+      })
+      .catch((e) => setMessage(e.message))
+  }, [params])
+
+  const route = routes.find((r) => String(r.id) === values.route)
   const times = route ? splitDepartures(route.departures) : []
   const seats = Number(values.seats) || 0
 
@@ -27,14 +36,14 @@ export default function Book() {
     const { name, value } = event.target
     // A new route has different departure times, so pick its first one
     if (name === 'route') {
-      const next = routes.find((r) => r.id === value)
+      const next = routes.find((r) => String(r.id) === value)
       setValues({ ...values, route: value, time: next ? splitDepartures(next.departures)[0] : '' })
     } else {
       setValues({ ...values, [name]: value })
     }
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
 
     const found = validate(values, {
@@ -47,23 +56,25 @@ export default function Book() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    addBooking({
-      userId: user.id,
-      passengerName: user.name,
-      routeId: route.id,
-      from: route.from,
-      to: route.to,
-      date: values.date,
-      time: values.time,
-      seats,
-      total: route.price * seats,
-    })
-    navigate('/my-bookings', { state: { booked: true } })
+    setBusy(true)
+    setMessage('')
+    try {
+      // The server works out the total price itself
+      await addBooking({ userId: user.id, routeId: route.id, date: values.date, time: values.time, seats })
+      navigate('/my-bookings', { state: { booked: true } })
+    } catch (error) {
+      // The server names the field as routeId; the form calls it route
+      const { routeId, ...rest } = error.errors || {}
+      setErrors(routeId ? { ...rest, route: routeId } : rest)
+      setMessage(error.message)
+      setBusy(false)
+    }
   }
 
   return (
     <section className="card form-box">
       <h1>Book a Ticket</h1>
+      {message && <p className="alert alert-error" role="alert">{message}</p>}
       <form onSubmit={handleSubmit} noValidate>
         <Field id="route" label="Route" error={errors.route}>
           <select value={values.route} onChange={handleChange}>
@@ -91,7 +102,7 @@ export default function Book() {
 
         {route && seats > 0 && <p className="price">Total: {formatRWF(route.price * seats)}</p>}
 
-        <button type="submit">Confirm Booking</button>
+        <button type="submit" disabled={busy}>{busy ? 'Booking...' : 'Confirm Booking'}</button>
       </form>
     </section>
   )

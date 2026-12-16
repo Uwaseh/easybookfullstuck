@@ -1,27 +1,41 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
-import { cancelBooking, formatRWF, getBookings } from '../data.js'
+import { cancelBooking, getBookings } from '../api.js'
+import { formatRWF } from '../data.js'
 
 export default function MyBookings() {
   const { user } = useAuth()
   const location = useLocation()
-  const [message, setMessage] = useState(location.state?.booked ? 'Your ticket is booked. Have a safe trip!' : '')
-  const [, setVersion] = useState(0)
+  const [message, setMessage] = useState(
+    location.state?.booked ? { type: 'success', text: 'Your ticket is booked. Have a safe trip!' } : null
+  )
+  const [mine, setMine] = useState(null)
 
-  const mine = getBookings().filter((booking) => booking.userId === user.id)
+  // GET /api/bookings?userId=... returns only this passenger's bookings
+  const load = useCallback(() => {
+    getBookings(user.id)
+      .then(setMine)
+      .catch((e) => setMessage({ type: 'error', text: e.message }))
+  }, [user.id])
 
-  function handleCancel(id) {
+  useEffect(load, [load])
+
+  async function handleCancel(id) {
     if (!confirm('Cancel this booking?')) return
-    cancelBooking(id)
-    setMessage('Booking cancelled.')
-    setVersion((v) => v + 1) // show the list again without the cancelled booking
+    try {
+      await cancelBooking(id)
+      setMessage({ type: 'success', text: 'Booking cancelled.' })
+      load()
+    } catch (e) {
+      setMessage({ type: 'error', text: e.message })
+    }
   }
 
   return (
     <section className="panel">
       <h1>My Bookings</h1>
-      {message && <p className="alert alert-success" role="status">{message}</p>}
+      {message && <p className={`alert alert-${message.type}`} role="status">{message.text}</p>}
       <div className="table-wrap">
         <table>
           <thead>
@@ -35,7 +49,7 @@ export default function MyBookings() {
             </tr>
           </thead>
           <tbody>
-            {mine.map((booking) => (
+            {(mine || []).map((booking) => (
               <tr key={booking.id}>
                 <td>{booking.from} &rarr; {booking.to}</td>
                 <td>{booking.date}</td>
@@ -50,7 +64,8 @@ export default function MyBookings() {
           </tbody>
         </table>
       </div>
-      {mine.length === 0 && (
+      {mine === null && <p className="empty">Loading...</p>}
+      {mine?.length === 0 && (
         <p className="empty">You have no bookings yet. <Link to="/book">Book a ticket</Link></p>
       )}
       <Link to="/book" className="btn">+ New Booking</Link>

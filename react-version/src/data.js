@@ -1,95 +1,24 @@
-// Saved data (routes, users, bookings) and form checks.
-// Everything is kept in the browser's localStorage, so no database is needed.
-// The keys are the same as in the HTML version.
+// Helpers and form checks shared by the pages.
+// Routes, users and bookings now live in the database: see api.js.
+// Only the logged-in user is kept in the browser, so a page refresh keeps you logged in.
 
-const KEYS = {
-  routes: 'easybook_routes',
-  users: 'easybook_users',
-  bookings: 'easybook_bookings',
-  session: 'easybook_session',
-}
-
-const DEFAULT_ROUTES = [
-  { id: 'r1', from: 'Kigali', to: 'Huye', departures: '06:00, 13:00', price: 3000 },
-  { id: 'r2', from: 'Kigali', to: 'Musanze', departures: '07:00, 15:00', price: 3500 },
-  { id: 'r3', from: 'Kigali', to: 'Rubavu', departures: '06:30, 16:00', price: 4500 },
-]
-
-const DEFAULT_USERS = [
-  { id: 'u-admin', name: 'EasyBook Admin', phone: '0788123456', email: 'admin@easybook.rw', password: 'admin123', role: 'admin' },
-  { id: 'u-demo', name: 'Demo Passenger', phone: '0788000111', email: 'passenger@easybook.rw', password: 'pass123', role: 'passenger' },
-]
-
-function load(key, fallback) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key))
-    return value === null ? fallback : value
-  } catch {
-    return fallback
-  }
-}
-
-function save(key, value) {
-  localStorage.setItem(key, JSON.stringify(value))
-}
-
-function newId(prefix) {
-  return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
-}
-
-// First visit: fill in the starting routes and the two demo accounts
-if (load(KEYS.routes, null) === null) save(KEYS.routes, DEFAULT_ROUTES)
-if (load(KEYS.users, null) === null) save(KEYS.users, DEFAULT_USERS)
-
-export const getRoutes = () => load(KEYS.routes, [])
-export const getUsers = () => load(KEYS.users, [])
-export const getBookings = () => load(KEYS.bookings, [])
-
-export function addRoute(route) {
-  save(KEYS.routes, [...getRoutes(), { id: newId('r'), ...route }])
-}
-
-export function removeRoute(id) {
-  save(KEYS.routes, getRoutes().filter((route) => route.id !== id))
-}
-
-export function addUser(user) {
-  save(KEYS.users, [...getUsers(), { id: newId('u'), role: 'passenger', ...user }])
-}
-
-export function addBooking(booking) {
-  save(KEYS.bookings, [...getBookings(), { id: newId('b'), createdAt: new Date().toISOString(), ...booking }])
-}
-
-export function cancelBooking(id) {
-  save(KEYS.bookings, getBookings().filter((booking) => booking.id !== id))
-}
-
-/* ---------- Login ---------- */
+const SESSION_KEY = 'easybook_session'
 
 export function loadSessionUser() {
-  const session = load(KEYS.session, null)
-  if (!session) return null
-  return getUsers().find((user) => user.id === session.userId) || null
+  try {
+    const user = JSON.parse(localStorage.getItem(SESSION_KEY))
+    return user && user.id ? user : null
+  } catch {
+    return null
+  }
 }
 
-// Returns { user } when the login worked, or { error }
-export function checkLogin(email, password, role) {
-  const user = getUsers().find((u) => u.email.toLowerCase() === email.trim().toLowerCase())
-  if (!user || user.password !== password) return { error: 'Wrong email or password.' }
-  if (user.role !== role) {
-    return {
-      error: role === 'admin'
-        ? 'This account is not an admin account. Choose "Passenger".'
-        : 'This is an admin account. Choose "Admin".',
-    }
-  }
-  save(KEYS.session, { userId: user.id })
-  return { user }
+export function saveSessionUser(user) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(user))
 }
 
 export function clearSession() {
-  localStorage.removeItem(KEYS.session)
+  localStorage.removeItem(SESSION_KEY)
 }
 
 /* ---------- Helpers ---------- */

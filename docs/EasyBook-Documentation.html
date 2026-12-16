@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EasyBook — Project Documentation</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root { --navy: #063a5a; --blue: #0a6fb0; --yellow: #f7d000; --ink: #1d2733; --muted: #5b6776; --line: #d9e0e7; --soft: #f3f6f9; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1, h2, h3 { color: var(--navy); line-height: 1.25; }
+  h1.section { font-size: 18pt; border-bottom: 3px solid var(--yellow); padding-bottom: 4px; margin: 0 0 12px; break-before: page; }
+  h2 { font-size: 13pt; margin: 18px 0 6px; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; }
+  p { margin: 0 0 8px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 9.5pt; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: var(--soft); }
+  tr { break-inside: avoid; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: var(--soft); padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 8.6pt; background: #0f1b26; color: #e6edf3; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; break-inside: avoid; margin: 6px 0 12px; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  figure { margin: 10px 0 16px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; max-height: 118mm; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  figure.small img { max-height: 95mm; }
+  figure.phone img { max-height: 120mm; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 5px; text-align: left; }
+  figcaption b { color: var(--navy); }
+  .pair { display: flex; gap: 14px; justify-content: center; break-inside: avoid; }
+  .pair figure { flex: 1; }
+  .note { background: #fff8d6; border-left: 4px solid var(--yellow); padding: 8px 12px; margin: 8px 0 12px; font-size: 9.5pt; break-inside: avoid; }
+  .ok { color: #1a7f37; font-weight: 600; }
+  ul { margin: 0 0 8px; padding-left: 20px; }
+  h2, h3 { break-after: avoid; }
+  .keep { break-inside: avoid; }
+
+  /* Diagrams */
+  .diagram { display: flex; align-items: stretch; justify-content: center; gap: 0; margin: 8px 0 14px; break-inside: avoid; font-size: 9pt; }
+  .box { border: 2px solid var(--navy); border-radius: 6px; background: #fff; overflow: hidden; min-width: 0; }
+  .box .hd { background: var(--navy); color: #fff; font-weight: 700; padding: 5px 9px; }
+  .box .hd small { font-weight: 400; color: #cfe0ee; }
+  .box .bd { padding: 6px 9px; }
+  .box .bd div { padding: 1px 0; }
+  .layer { border: 1px solid var(--line); background: var(--soft); border-radius: 4px; padding: 3px 7px; margin: 3px 0; }
+  .link { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 0 6px; color: var(--muted); font-size: 8.5pt; min-width: 74px; text-align: center; }
+  .link .ar { font-size: 15pt; color: var(--blue); line-height: 1; }
+  .link b { color: var(--navy); font-size: 10pt; }
+  .pk { color: #b07d00; font-weight: 700; font-family: Consolas, monospace; font-size: 8.5pt; }
+  .fk { color: var(--blue); font-weight: 700; font-family: Consolas, monospace; font-size: 8.5pt; }
+  .steps td:first-child { text-align: center; font-weight: 700; color: var(--navy); width: 5%; }
+
+  /* Cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover .logo { font-size: 40pt; font-weight: 800; color: var(--navy); margin: 0; }
+  .cover .logo span { color: #d4a900; }
+  .cover .subtitle { font-size: 15pt; color: var(--blue); margin: 4px 0 30px; }
+  .cover .kind { font-size: 12pt; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 26px; }
+  .cover img { width: 100%; max-height: 80mm; object-fit: cover; border-radius: 8px; margin-bottom: 30px; }
+  .cover table { width: 70%; margin: 0 auto; font-size: 11pt; }
+  .cover td:first-child { width: 35%; font-weight: 600; color: var(--navy); background: var(--soft); }
+  .cover tr:nth-child(even) td { background: transparent; }
+  .cover tr:nth-child(even) td:first-child { background: var(--soft); }
+
+  /* Contents */
+  .toc { list-style: none; padding: 0; font-size: 11pt; }
+  .toc li { display: flex; border-bottom: 1px dotted var(--line); padding: 5px 0; }
+  .toc li span:first-child { width: 34px; font-weight: 700; color: var(--navy); }
+  .toc ul { list-style: none; padding-left: 34px; margin: 0; font-size: 10pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <p class="kind">Individual Full-Stack Web Application Project</p>
+  <p class="logo">Easy<span>Book</span></p>
+  <p class="subtitle">Online Bus Ticket Booking System for Rwanda</p>
+  <img src="screenshots/01-home-routes.png" alt="EasyBook home page">
+  <table>
+    <tr><td>Student</td><td>Aime Serge Tuyishime</td></tr>
+    <tr><td>Course</td><td>Web Technology — Final Project</td></tr>
+    <tr><td>Front end</td><td>ReactJS 19 + Vite</td></tr>
+    <tr><td>Back end</td><td>Spring Boot 4 (Java 17) REST API</td></tr>
+    <tr><td>Persistence</td><td>Spring Data JPA (Hibernate)</td></tr>
+    <tr><td>Database</td><td>PostgreSQL 18</td></tr>
+    <tr><td>Date</td><td>December 2026</td></tr>
+  </table>
+</section>
+
+<!-- ============================== CONTENTS ============================== -->
+<h1 class="section">Contents</h1>
+<ol class="toc">
+  <li><span>1</span><span>Project definition — problem, purpose, users, scope</span></li>
+  <li><span>2</span><span>Technologies and architecture</span></li>
+  <li><span>3</span><span>Database, JPA entities and repositories</span></li>
+  <li><span>4</span><span>REST API</span></li>
+  <li><span>5</span><span>User interface and working functions (screenshots)</span></li>
+  <ul>
+    <li>5.1 Home page and search &nbsp;·&nbsp; 5.2 Registration &nbsp;·&nbsp; 5.3 Login &nbsp;·&nbsp; 5.4 Booking a ticket</li>
+    <li>5.5 My Bookings &nbsp;·&nbsp; 5.6 Contact &nbsp;·&nbsp; 5.7 Admin dashboard &nbsp;·&nbsp; 5.8 Responsive layout</li>
+  </ul>
+  <li><span>6</span><span>Back-end and database evidence</span></li>
+  <li><span>7</span><span>Full-stack integration and CRUD summary</span></li>
+  <li><span>8</span><span>Testing — automated tests and invalid-input test cases</span></li>
+  <li><span>9</span><span>How to run the application</span></li>
+  <li><span>10</span><span>Limitations, future work and conclusion</span></li>
+</ol>
+
+<!-- ============================== 1 ============================== -->
+<h1 class="section">1. Project definition</h1>
+
+<h2>1.1 Problem</h2>
+<p>In Rwanda most passengers buy intercity bus tickets at the bus station. They must arrive early and wait in long queues, and they cannot see routes, departure times or prices before they travel. Bus companies keep routes and bookings on paper or in separate files, so staff cannot quickly see how many seats were sold or how much money was made.</p>
+
+<h2>1.2 Purpose</h2>
+<p><b>EasyBook</b> is a web application that lets passengers see bus routes, book seats online and manage their bookings from a phone or computer. It gives bus company staff one dashboard where they manage routes and see all bookings, passengers, revenue and customer messages. All data is stored in a PostgreSQL database through a Spring Boot REST API.</p>
+
+<h2>1.3 Intended users</h2>
+<table>
+  <tr><th style="width:22%">User</th><th>What they can do</th></tr>
+  <tr><td><b>Visitor</b></td><td>View routes and prices, search routes by town, send a message on the Contact page, create an account.</td></tr>
+  <tr><td><b>Passenger</b></td><td>Log in, book a ticket (route, travel date, departure time, number of seats), see their own bookings and cancel them.</td></tr>
+  <tr><td><b>Admin</b> (bus company staff)</td><td>Add and remove routes, see and cancel all bookings, see registered passengers, read and delete messages, see totals: routes, passengers, bookings and revenue.</td></tr>
+</table>
+
+<h2>1.4 Scope</h2>
+<ul>
+  <li><b>Included:</b> user accounts with two roles, routes, bookings, contact messages, admin dashboard, input validation on both the front end and the back end, clear success and error messages, responsive layout.</li>
+  <li><b>Not included:</b> online payment, seat-number selection and token-based (JWT) security — see section 10.</li>
+</ul>
+
+<!-- ============================== 2 ============================== -->
+<h1 class="section">2. Technologies and architecture</h1>
+
+<h2>2.1 Technologies</h2>
+<table>
+  <tr><th style="width:22%">Layer</th><th>Technology and responsibility</th></tr>
+  <tr><td>Front end</td><td>ReactJS 19, JSX, functional components, hooks (<code>useState</code>, <code>useEffect</code>, <code>useContext</code>), React Router 7, Vite 6, CSS with grid and media queries</td></tr>
+  <tr><td>Communication</td><td><code>fetch</code> API in <code>src/api.js</code>; JSON request and response bodies</td></tr>
+  <tr><td>Back end</td><td>Java 17, Spring Boot 4.0 — REST controllers (<code>@RestController</code>), Jackson JSON, Jakarta Bean Validation, BCrypt password hashing</td></tr>
+  <tr><td>Persistence</td><td>Spring Data JPA with Hibernate — 4 <code>@Entity</code> classes and 4 <code>JpaRepository</code> interfaces</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 18, connected with the PostgreSQL JDBC driver</td></tr>
+  <tr><td>Testing</td><td>JUnit 5 + Spring MockMvc on an H2 in-memory database (13 automated tests)</td></tr>
+</table>
+
+<h2>2.2 Architecture</h2>
+<div class="diagram">
+  <div class="box" style="width:27%">
+    <div class="hd">React <small>· Vite, port 5173</small></div>
+    <div class="bd">
+      <div class="layer">pages/ (Home, Book, MyBookings, AdminDashboard …)</div>
+      <div class="layer">components/ (Header, Field, RequireRole)</div>
+      <div class="layer">api.js — every <code>fetch</code> call</div>
+    </div>
+  </div>
+  <div class="link"><span>HTTP request</span><span class="ar">⟶</span><b>JSON</b><span class="ar">⟵</span><span>HTTP response</span></div>
+  <div class="box" style="width:36%">
+    <div class="hd">Spring Boot <small>· port 8080</small></div>
+    <div class="bd">
+      <div class="layer"><b>Controller</b> — <code>@RestController</code>, <code>@Valid</code></div>
+      <div class="layer"><b>Service</b> — business rules</div>
+      <div class="layer"><b>Repository</b> — Spring Data JPA</div>
+      <div class="layer"><b>GlobalExceptionHandler</b> — error JSON</div>
+    </div>
+  </div>
+  <div class="link"><span>Hibernate</span><span class="ar">⟷</span><b>JDBC</b><span>SQL</span></div>
+  <div class="box" style="width:20%">
+    <div class="hd">PostgreSQL <small>· 5432</small></div>
+    <div class="bd">
+      <div>database <b>easybook</b></div>
+      <div class="layer">users</div><div class="layer">routes</div><div class="layer">bookings</div><div class="layer">contact_messages</div>
+    </div>
+  </div>
+</div>
+<table>
+  <tr><th style="width:22%">Layer (package)</th><th>Role</th></tr>
+  <tr><td><code>controller</code></td><td>Receives HTTP requests on <code>/api/...</code>, validates the JSON body with <code>@Valid</code>, returns JSON and the right status code (200, 201, 204).</td></tr>
+  <tr><td><code>service</code></td><td>Business rules: no duplicate route, the booking time must be one of the route's departures, the total price (price × seats) is calculated on the server, a route with bookings cannot be removed.</td></tr>
+  <tr><td><code>repository</code></td><td>Spring Data JPA interfaces that read and write the database.</td></tr>
+  <tr><td><code>entity</code> / <code>dto</code></td><td>JPA entities mapped to tables; request/response objects for the API.</td></tr>
+  <tr><td><code>exception</code></td><td><code>GlobalExceptionHandler</code> turns every error into the same JSON shape (400, 401, 404, 409).</td></tr>
+  <tr><td><code>config</code></td><td>CORS (lets the React app call the API), BCrypt encoder, demo data on first start.</td></tr>
+</table>
+
+<div class="keep"><h2>2.3 React structure</h2>
+<table>
+  <tr><th style="width:30%">File / folder</th><th>Content</th></tr>
+  <tr><td><code>src/App.jsx</code></td><td>Page routes; Book and My Bookings need a passenger, Dashboard needs an admin (<code>RequireRole</code>).</td></tr>
+  <tr><td><code>src/api.js</code></td><td>Every call to the Spring Boot API; turns error responses into messages for the forms.</td></tr>
+  <tr><td><code>src/AuthContext.jsx</code></td><td>Shares the logged-in user with every page (<code>useContext</code>).</td></tr>
+  <tr><td><code>src/data.js</code></td><td>Validation rules (email, Rwandan phone number, town names, times) and helpers.</td></tr>
+  <tr><td><code>src/components/</code></td><td><code>Header</code> (menu by role), <code>Footer</code>, <code>Field</code> (label + input + error), <code>RequireRole</code>.</td></tr>
+  <tr><td><code>src/pages/</code></td><td>Home, About, Contact, Login, Register, Book, MyBookings, AdminDashboard.</td></tr>
+</table></div>
+
+<!-- ============================== 3 ============================== -->
+<h1 class="section">3. Database, JPA entities and repositories</h1>
+
+<h2>3.1 Entity–relationship diagram</h2>
+<div class="diagram" style="align-items:center">
+  <div class="box" style="width:25%">
+    <div class="hd">users</div>
+    <div class="bd">
+      <div><span class="pk">PK</span> id</div><div>full_name</div><div>phone</div><div>email <i>(unique)</i></div>
+      <div>password_hash</div><div>role</div><div>created_at</div>
+    </div>
+  </div>
+  <div class="link"><b>1 &nbsp;—&nbsp; ∗</b><span>has many</span></div>
+  <div class="box" style="width:30%">
+    <div class="hd">bookings</div>
+    <div class="bd">
+      <div><span class="pk">PK</span> id</div>
+      <div><span class="fk">FK</span> user_id → users.id</div>
+      <div><span class="fk">FK</span> route_id → routes.id</div>
+      <div>travel_date</div><div>departure_time</div><div>seats</div><div>total_price</div><div>created_at</div>
+    </div>
+  </div>
+  <div class="link"><b>∗ &nbsp;—&nbsp; 1</b><span>belongs to</span></div>
+  <div class="box" style="width:25%">
+    <div class="hd">routes</div>
+    <div class="bd">
+      <div><span class="pk">PK</span> id</div><div>origin</div><div>destination</div><div>departures</div><div>price</div>
+      <div><i>unique (origin, destination)</i></div>
+    </div>
+  </div>
+</div>
+<div class="diagram" style="justify-content:flex-start;align-items:center;gap:16px">
+  <div class="box" style="width:30%">
+    <div class="hd">contact_messages</div>
+    <div class="bd"><div><span class="pk">PK</span> id</div><div>name, email</div><div>text, sent_at</div></div>
+  </div>
+  <p style="margin:0;color:var(--muted)">A user has many bookings and a route has many bookings; each booking belongs to exactly one user and one route. <code>contact_messages</code> stands alone (messages can be sent without an account).</p>
+</div>
+
+<h2>3.2 JPA entities</h2>
+<table>
+  <tr><th style="width:24%">Entity → table</th><th>Mapping and constraints</th></tr>
+  <tr><td><code>User</code> → <code>users</code></td><td><code>@Id @GeneratedValue(IDENTITY)</code>; unique email (<code>@UniqueConstraint</code>); <code>@Enumerated(EnumType.STRING)</code> role (PASSENGER / ADMIN); password stored as a BCrypt hash and hidden from JSON with <code>@JsonIgnore</code>.</td></tr>
+  <tr><td><code>Route</code> → <code>routes</code></td><td>Unique (origin, destination); <code>@NotBlank</code> and <code>@Pattern</code> (letters only, 24-hour times); <code>@Min(500) @Max(50000)</code> price in RWF.</td></tr>
+  <tr><td><code>Booking</code> → <code>bookings</code></td><td><code>@ManyToOne</code> + <code>@JoinColumn</code> to <code>User</code> and <code>Route</code> (named foreign keys); <code>@PrePersist</code> sets <code>createdAt</code>.</td></tr>
+  <tr><td><code>ContactMessage</code> → <code>contact_messages</code></td><td><code>@NotBlank</code>, <code>@Email</code>, <code>@Size(min = 10, max = 2000)</code>.</td></tr>
+</table>
+
+<div class="keep"><p>Example — the <code>Route</code> entity (shortened):</p>
+<pre><code>@Entity
+@Table(name = "routes", uniqueConstraints = @UniqueConstraint(
+        name = "uk_routes_origin_destination", columnNames = {"origin", "destination"}))
+public class Route {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @JsonProperty("from")
+    @NotBlank(message = "Enter the starting town.")
+    @Pattern(regexp = TOWN_PATTERN, message = "Use letters only (at least 3).")
+    @Column(nullable = false, length = 50)
+    private String origin;
+    ...
+    @NotNull(message = "Enter a price.")
+    @Min(value = 500,   message = "Price must be between 500 and 50,000 RWF.")
+    @Max(value = 50000, message = "Price must be between 500 and 50,000 RWF.")
+    @Column(nullable = false)
+    private Integer price;
+}</code></pre></div>
+
+<h2>3.3 Spring Data JPA repositories</h2>
+<p>Each repository extends <code>JpaRepository&lt;Entity, Long&gt;</code>, which gives <code>save</code>, <code>findById</code>, <code>findAll</code>, <code>deleteById</code> and <code>count</code>. Extra queries are written as method names that Spring turns into SQL:</p>
+<pre><code>public interface RouteRepository extends JpaRepository&lt;Route, Long&gt; {
+    List&lt;Route&gt; findAllByOrderByOriginAscDestinationAsc();
+    boolean existsByOriginIgnoreCaseAndDestinationIgnoreCase(String origin, String destination);
+}
+
+public interface BookingRepository extends JpaRepository&lt;Booking, Long&gt; {
+    List&lt;Booking&gt; findByUserIdOrderByTravelDateAscDepartureTimeAsc(Long userId);
+    long countByRouteId(Long routeId);
+    @Query("select coalesce(sum(b.total), 0) from Booking b")
+    long totalRevenue();
+}</code></pre>
+
+<h2>3.4 Database configuration</h2>
+<pre><code># easybook-backend/src/main/resources/application.properties
+spring.datasource.url=jdbc:postgresql://localhost:5432/easybook
+spring.datasource.username=postgres
+spring.datasource.password=${DB_PASSWORD:1234}
+spring.jpa.hibernate.ddl-auto=update     # tables are created from the @Entity classes</code></pre>
+<p>An SQL script that creates the database, the tables and demo data is included: <code>easybook-backend/database/easybook-postgresql.sql</code>.</p>
+
+<!-- ============================== 4 ============================== -->
+<h1 class="section">4. REST API</h1>
+<p>Base URL <code>http://localhost:8080/api</code>. All request and response bodies are JSON.</p>
+<table>
+  <tr><th>Method</th><th>Endpoint</th><th>Purpose</th><th>Success</th></tr>
+  <tr><td>POST</td><td><code>/auth/register</code></td><td>Create a passenger account</td><td>201</td></tr>
+  <tr><td>POST</td><td><code>/auth/login</code></td><td>Check email, password and role</td><td>200</td></tr>
+  <tr><td>GET</td><td><code>/routes</code>, <code>/routes/{id}</code></td><td>List routes (optional <code>?search=</code>) / one route</td><td>200</td></tr>
+  <tr><td>POST</td><td><code>/routes</code></td><td>Add a route</td><td>201</td></tr>
+  <tr><td>PUT</td><td><code>/routes/{id}</code></td><td>Update a route</td><td>200</td></tr>
+  <tr><td>DELETE</td><td><code>/routes/{id}</code></td><td>Remove a route (409 if it has bookings)</td><td>204</td></tr>
+  <tr><td>GET</td><td><code>/bookings</code>, <code>/bookings/{id}</code></td><td>All bookings, or one passenger's (<code>?userId=</code>)</td><td>200</td></tr>
+  <tr><td>POST</td><td><code>/bookings</code></td><td>Book a ticket (server calculates the total)</td><td>201</td></tr>
+  <tr><td>PUT</td><td><code>/bookings/{id}</code></td><td>Change a booking</td><td>200</td></tr>
+  <tr><td>DELETE</td><td><code>/bookings/{id}</code></td><td>Cancel a booking</td><td>204</td></tr>
+  <tr><td>GET / POST / PUT / DELETE</td><td><code>/users</code>, <code>/users/{id}</code></td><td>Manage accounts (passwords never returned)</td><td>200 / 201 / 200 / 204</td></tr>
+  <tr><td>GET / POST / DELETE</td><td><code>/messages</code>, <code>/messages/{id}</code></td><td>Contact messages</td><td>200 / 201 / 204</td></tr>
+  <tr><td>GET</td><td><code>/stats</code></td><td>Dashboard totals</td><td>200</td></tr>
+</table>
+
+<h2>4.1 Error handling</h2>
+<p>Every error is returned in the same JSON shape, so React shows <code>message</code> at the top of the form and each entry of <code>errors</code> under its field.</p>
+<pre><code>{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Please correct the highlighted fields.",
+  "errors": { "seats": "Choose between 1 and 10 seats." },
+  "path": "/api/bookings",
+  "timestamp": "2026-12-16T10:45:36"
+}</code></pre>
+<table>
+  <tr><th style="width:24%">Status</th><th>When</th></tr>
+  <tr><td>400 Bad Request</td><td>Invalid field, broken JSON, wrong type in the URL</td></tr>
+  <tr><td>401 Unauthorized</td><td>Wrong email, password or role at login</td></tr>
+  <tr><td>404 Not Found</td><td>No record with that id</td></tr>
+  <tr><td>409 Conflict</td><td>Email already used, route already exists, removing a route or user that still has bookings</td></tr>
+</table>
+
+<h2>4.2 How React calls the API</h2>
+<pre><code>// react-version/src/api.js (shortened)
+async function request(method, path, body) {
+  const response = await fetch(API_URL + path, {
+    method,
+    headers: body ? { 'Content-Type': 'application/json' } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  })
+  if (response.status === 204) return null
+  const data = await response.json()
+  if (!response.ok) throw new ApiError(data.message, response.status, data.errors)
+  return data
+}
+export const addBooking = (booking) =&gt; request('POST', '/bookings', booking)</code></pre>
+
+<!-- ============================== 5 ============================== -->
+<h1 class="section">5. User interface and working functions</h1>
+<p>All screenshots below were taken from the running application: React on <code>localhost:5173</code>, Spring Boot on <code>localhost:8080</code> and PostgreSQL on <code>localhost:5432</code>. Every list shown is loaded from the database through the API.</p>
+
+<h2>5.1 Home page and search</h2>
+<figure>
+  <img src="screenshots/01-home-routes.png" alt="">
+  <figcaption><b>Figure 1 — Home page.</b> The route cards are loaded from <code>GET /api/routes</code>. The menu shows Login and Register because no one is logged in.</figcaption>
+</figure>
+<figure class="small">
+  <img src="screenshots/02-home-search.png" alt="">
+  <figcaption><b>Figure 2 — Live search.</b> Typing “Huye” filters the routes while the user types (React state + <code>onChange</code> event).</figcaption>
+</figure>
+
+<h2>5.2 Registration (Create)</h2>
+<figure>
+  <img src="screenshots/03-register-validation.png" alt="">
+  <figcaption><b>Figure 3 — Validation messages.</b> Invalid name, phone number (must be a Rwandan number like 0788123456), email, short password and passwords that do not match: each field shows its own red message and nothing is sent.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/04-register-email-used.png" alt="">
+  <figcaption><b>Figure 4 — Server-side check.</b> The form is valid, but the email already has an account. The API answers <b>409 Conflict</b> and React shows the server's message under the Email field.</figcaption>
+</figure>
+<figure class="small">
+  <img src="screenshots/05-register-success.png" alt="">
+  <figcaption><b>Figure 5 — Account created.</b> <code>POST /api/auth/register</code> saved the passenger in the <code>users</code> table (password stored as a BCrypt hash). The user is sent to the Login page with a success message.</figcaption>
+</figure>
+
+<h2>5.3 Login</h2>
+<figure class="small">
+  <img src="screenshots/06-login-wrong-password.png" alt="">
+  <figcaption><b>Figure 6 — Wrong password.</b> The API answers <b>401 Unauthorized</b> and the message “Wrong email or password.” is shown. The user picks the role (Passenger or Admin) before logging in.</figcaption>
+</figure>
+<figure class="small">
+  <img src="screenshots/07-my-bookings-empty.png" alt="">
+  <figcaption><b>Figure 7 — Logged in as the new passenger.</b> The menu now shows Book, My Bookings, “Hi, Jean” and Logout. The new account has no bookings yet.</figcaption>
+</figure>
+
+<h2>5.4 Booking a ticket (Create)</h2>
+<figure>
+  <img src="screenshots/08-book-validation.png" alt="">
+  <figcaption><b>Figure 8 — Booking validation.</b> No route chosen and 15 seats: the form shows “Choose a route.”, “Choose a departure time.” and “Choose between 1 and 10 seats.”. The date picker does not allow past dates.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/09-book-filled.png" alt="">
+  <figcaption><b>Figure 9 — Filled booking form.</b> The departure times change with the chosen route, and the total (3 × 3,500 = 10,500 RWF) updates as the user types.</figcaption>
+</figure>
+
+<h2>5.5 My Bookings (Read and Delete)</h2>
+<figure class="small">
+  <img src="screenshots/10-my-bookings-saved.png" alt="">
+  <figcaption><b>Figure 10 — Booking saved.</b> <code>POST /api/bookings</code> stored the booking; the server calculated the total. My Bookings reloads the list with <code>GET /api/bookings?userId=…</code> and shows a green success message.</figcaption>
+</figure>
+<figure class="small">
+  <img src="screenshots/11-my-bookings-cancelled.png" alt="">
+  <figcaption><b>Figure 11 — Booking cancelled.</b> After a confirmation dialog, <code>DELETE /api/bookings/{id}</code> removes it from the database and the list is reloaded.</figcaption>
+</figure>
+
+<h2>5.6 Contact page (Create)</h2>
+<div class="pair">
+  <figure>
+    <img src="screenshots/12-contact-validation.png" alt="">
+    <figcaption><b>Figure 12 — Too-short message</b> is refused (at least 10 characters).</figcaption>
+  </figure>
+  <figure>
+    <img src="screenshots/13-contact-success.png" alt="">
+    <figcaption><b>Figure 13 — Message sent</b> with <code>POST /api/messages</code> and saved in <code>contact_messages</code>.</figcaption>
+  </figure>
+</div>
+
+<h2>5.7 Admin dashboard</h2>
+<figure>
+  <img src="screenshots/14-admin-dashboard.png" alt="">
+  <figcaption><b>Figure 14 — Admin dashboard.</b> After logging in as Admin. The tiles come from <code>GET /api/stats</code> (counts and the sum of all booking totals, calculated in the database).</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/15-add-route-validation.png" alt="">
+  <figcaption><b>Figure 15 — Add-route validation.</b> Same town for From and To, an invalid time (25:00) and a price below 500 RWF are rejected with a message under each field.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/16-add-route-duplicate.png" alt="">
+  <figcaption><b>Figure 16 — Duplicate route.</b> Kigali → Huye already exists. The API answers <b>409 Conflict</b> and the message is shown at the top and under the “To” field.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/17-add-route-success.png" alt="">
+  <figcaption><b>Figure 17 — Route added.</b> <code>POST /api/routes</code> saved Kigali → Nyagatare; the table is reloaded from the database and shows the new route.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/18-admin-bookings-passengers.png" alt="">
+  <figcaption><b>Figure 18 — All bookings and passengers</b> (<code>GET /api/bookings</code> and <code>GET /api/users?role=passenger</code>). Each booking shows the passenger's name through the <code>@ManyToOne</code> relationship. The admin can cancel any booking.</figcaption>
+</figure>
+<figure class="small">
+  <img src="screenshots/19-admin-messages.png" alt="">
+  <figcaption><b>Figure 19 — Messages</b> sent from the Contact page, newest first, with a Delete button (<code>DELETE /api/messages/{id}</code>).</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/20-remove-route-refused.png" alt="">
+  <figcaption><b>Figure 20 — Protected delete.</b> Removing Kigali → Huye, which still has 2 bookings, is refused by the server (<b>409 Conflict</b>) to keep the data consistent.</figcaption>
+</figure>
+<figure>
+  <img src="screenshots/21-home-new-route.png" alt="">
+  <figcaption><b>Figure 21 — Change reflected for passengers.</b> The route added by the admin now appears on the Home page, because the page reads the same database.</figcaption>
+</figure>
+
+<h2>5.8 Responsive layout</h2>
+<div class="pair">
+  <figure class="phone">
+    <img src="screenshots/22-mobile-home.png" alt="">
+    <figcaption><b>Figure 22 — Phone view (390 px).</b> Cards stack in one column and the menu becomes a ☰ button.</figcaption>
+  </figure>
+  <figure class="phone">
+    <img src="screenshots/23-mobile-menu.png" alt="">
+    <figcaption><b>Figure 23 — Phone menu opened</b> (here for a logged-in admin).</figcaption>
+  </figure>
+</div>
+
+<!-- ============================== 6 ============================== -->
+<h1 class="section">6. Back-end and database evidence</h1>
+
+<h2>6.1 JSON returned by the REST API</h2>
+<figure class="small">
+  <img src="screenshots/24-api-routes-json.png" alt="">
+  <figcaption><b>Figure 24 — <code>GET /api/routes</code></b> returns <b>200 OK</b> and a JSON array, including the route added in Figure 17.</figcaption>
+</figure>
+<figure class="small">
+  <img src="screenshots/25-api-404-json.png" alt="">
+  <figcaption><b>Figure 25 — <code>GET /api/routes/999</code></b> returns <b>404 Not Found</b> with the standard error JSON.</figcaption>
+</figure>
+
+<h2>6.2 Records stored in PostgreSQL</h2>
+<figure>
+  <img src="screenshots/26-database-postgresql.png" alt="">
+  <figcaption><b>Figure 26 — Data in the PostgreSQL database</b>, queried with <code>psql</code> after the steps in section 5: the 4 tables created from the JPA entities, the new route Kigali → Nyagatare (id 4), the new passenger Jean Uwase with a BCrypt password hash, Jean's booking (2 seats, total 6,000 RWF — the cancelled one is gone), and the contact message.</figcaption>
+</figure>
+
+<!-- ============================== 7 ============================== -->
+<h1 class="section">7. Full-stack integration and CRUD summary</h1>
+<p>Each action in the interface sends an HTTP request with JSON from React to Spring Boot; the controller validates it, the service applies the rules, the repository saves or reads it with JPA, and React shows the result. The flow for booking a ticket:</p>
+<table class="steps keep">
+  <tr><th>#</th><th style="width:24%">Where</th><th>What happens</th></tr>
+  <tr><td>1</td><td>React — <code>Book.jsx</code></td><td>The form is checked in the browser, then <code>addBooking({userId, routeId, date, time, seats})</code> sends <b>POST /api/bookings</b> with a JSON body.</td></tr>
+  <tr><td>2</td><td><code>BookingController</code></td><td><code>create(@Valid @RequestBody BookingRequest)</code> — Bean Validation checks the fields (400 if wrong).</td></tr>
+  <tr><td>3</td><td><code>BookingService</code></td><td>Loads the user and the route, checks that the account is a passenger and the time is one of the route's departures, calculates <code>total = price × seats</code>.</td></tr>
+  <tr><td>4</td><td><code>BookingRepository</code></td><td><code>save(booking)</code> — Hibernate runs <code>INSERT INTO bookings …</code> in PostgreSQL.</td></tr>
+  <tr><td>5</td><td>React — <code>Book.jsx</code></td><td>Receives <b>201 Created</b> + the booking JSON, then opens My Bookings with a success message.</td></tr>
+  <tr><td>6</td><td>React — <code>MyBookings.jsx</code></td><td><code>getBookings(user.id)</code> → <b>GET /api/bookings?userId=…</b> → <code>findByUserIdOrderByTravelDateAscDepartureTimeAsc</code> → <code>SELECT … FROM bookings</code> → the table is shown.</td></tr>
+</table>
+
+<table>
+  <tr><th style="width:12%">Operation</th><th style="width:30%">In the React interface</th><th style="width:28%">Endpoint</th><th>Evidence</th></tr>
+  <tr><td rowspan="4"><b>Create</b></td><td>Register form</td><td>POST <code>/api/auth/register</code></td><td>Figures 5, 26</td></tr>
+  <tr><td>Book a Ticket form</td><td>POST <code>/api/bookings</code></td><td>Figures 10, 26</td></tr>
+  <tr><td>Admin “Add a Route” form</td><td>POST <code>/api/routes</code></td><td>Figures 17, 21, 26</td></tr>
+  <tr><td>Contact form</td><td>POST <code>/api/messages</code></td><td>Figures 13, 19, 26</td></tr>
+  <tr><td rowspan="3"><b>Read</b></td><td>Home routes, search</td><td>GET <code>/api/routes</code></td><td>Figures 1, 2, 21</td></tr>
+  <tr><td>My Bookings</td><td>GET <code>/api/bookings?userId=</code></td><td>Figure 10</td></tr>
+  <tr><td>Admin dashboard: stats, tables</td><td>GET <code>/api/stats</code>, <code>/bookings</code>, <code>/users</code>, <code>/messages</code></td><td>Figures 14, 18, 19</td></tr>
+  <tr><td><b>Update</b></td><td>— (API only, see section 10)</td><td>PUT <code>/api/routes/{id}</code>, <code>/bookings/{id}</code>, <code>/users/{id}</code></td><td>Automated tests <code>routeCrudWorks</code>, <code>bookingCrudWorks</code> (Figure 27)</td></tr>
+  <tr><td rowspan="3"><b>Delete</b></td><td>Cancel booking (passenger and admin)</td><td>DELETE <code>/api/bookings/{id}</code></td><td>Figures 11, 26</td></tr>
+  <tr><td>Remove route</td><td>DELETE <code>/api/routes/{id}</code></td><td>Figure 20 (refused while it has bookings)</td></tr>
+  <tr><td>Delete message</td><td>DELETE <code>/api/messages/{id}</code></td><td>Figure 19</td></tr>
+</table>
+
+<!-- ============================== 8 ============================== -->
+<h1 class="section">8. Testing</h1>
+
+<h2>8.1 Automated tests</h2>
+<p>13 integration tests in <code>EasybookApiTests.java</code> send real HTTP requests to the controllers with Spring MockMvc. They run on an H2 in-memory database, so the real PostgreSQL data is never touched. Run them with <code>mvnw.cmd test</code>.</p>
+<figure class="small">
+  <img src="screenshots/27-tests-passing.png" alt="">
+  <figcaption><b>Figure 27 — All 13 tests pass</b> (<code>Tests run: 13, Failures: 0, Errors: 0</code>).</figcaption>
+</figure>
+<table>
+  <tr><th style="width:36%">Test</th><th>What it checks</th></tr>
+  <tr><td><code>routeCrudWorks</code></td><td>Create → read → <b>update (PUT)</b> → delete a route; read after delete gives 404</td></tr>
+  <tr><td><code>bookingCrudWorks</code></td><td>Create → read → <b>update (PUT)</b> → delete a booking; total = price × seats; a route with bookings cannot be removed (409)</td></tr>
+  <tr><td><code>registerThenLogin</code></td><td>A new passenger can register and log in; the password hash is never returned</td></tr>
+  <tr><td><code>listsTheDemoRoutes</code></td><td>GET <code>/api/routes</code> returns the seeded routes</td></tr>
+  <tr><td><code>rejectsInvalidRoute</code></td><td>Bad towns, bad times, price out of range → 400 with an error for each field</td></tr>
+  <tr><td><code>rejectsDuplicateRoute</code></td><td>The same route twice → 409</td></tr>
+  <tr><td><code>rejectsInvalidRegistration</code></td><td>Bad name, phone, email, password without numbers → 400</td></tr>
+  <tr><td><code>rejectsUsedEmail</code></td><td>Email already registered → 409</td></tr>
+  <tr><td><code>rejectsWrongPasswordAndWrongRole</code></td><td>Wrong password, or wrong role at login → 401</td></tr>
+  <tr><td><code>rejectsInvalidBooking</code></td><td>Date in the past, wrong number of seats → 400</td></tr>
+  <tr><td><code>rejectsTimeTheRouteDoesNotHave</code></td><td>A departure time the route does not offer → 400</td></tr>
+  <tr><td><code>rejectsBrokenJsonAndUnknownIds</code></td><td>Broken JSON or text id → 400; unknown id → 404</td></tr>
+  <tr><td><code>savesContactMessageAndRejectsShortOne</code></td><td>A message is saved; a too-short one → 400</td></tr>
+</table>
+
+<h2>8.2 Manual test cases (through the interface)</h2>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:26%">Test</th><th style="width:22%">Input</th><th>Expected result</th><th style="width:8%">Result</th><th style="width:8%">Figure</th></tr>
+  <tr><td>1</td><td>Invalid registration</td><td>Name “J1”, phone “12345”, email “jean@”, password “abc”</td><td>Message under each field, nothing saved</td><td class="ok">Pass</td><td>3</td></tr>
+  <tr><td>2</td><td>Email already used</td><td>passenger@easybook.rw</td><td>409, “email already has an account”</td><td class="ok">Pass</td><td>4</td></tr>
+  <tr><td>3</td><td>Valid registration</td><td>Jean Uwase, 0788555123</td><td>Account saved, success message</td><td class="ok">Pass</td><td>5, 26</td></tr>
+  <tr><td>4</td><td>Wrong password</td><td>Correct email, wrong password</td><td>401, “Wrong email or password.”</td><td class="ok">Pass</td><td>6</td></tr>
+  <tr><td>5</td><td>Invalid booking</td><td>No route, 15 seats</td><td>Messages, nothing sent</td><td class="ok">Pass</td><td>8</td></tr>
+  <tr><td>6</td><td>Valid booking</td><td>Kigali → Musanze, 07:00, 3 seats</td><td>Saved, total 10,500 RWF</td><td class="ok">Pass</td><td>9, 10</td></tr>
+  <tr><td>7</td><td>Cancel booking</td><td>Cancel → OK</td><td>Removed from the list and the database</td><td class="ok">Pass</td><td>11, 26</td></tr>
+  <tr><td>8</td><td>Short contact message</td><td>“Hi”</td><td>“at least 10 characters” message</td><td class="ok">Pass</td><td>12</td></tr>
+  <tr><td>9</td><td>Invalid route</td><td>Kigali → Kigali, 25:00, 100 RWF</td><td>Message under each wrong field</td><td class="ok">Pass</td><td>15</td></tr>
+  <tr><td>10</td><td>Duplicate route</td><td>Kigali → Huye</td><td>409, “This route already exists.”</td><td class="ok">Pass</td><td>16</td></tr>
+  <tr><td>11</td><td>Remove route with bookings</td><td>Remove Kigali → Huye</td><td>409, route kept</td><td class="ok">Pass</td><td>20</td></tr>
+  <tr><td>12</td><td>Unknown id in the API</td><td>GET /api/routes/999</td><td>404 with error JSON</td><td class="ok">Pass</td><td>25</td></tr>
+  <tr><td>13</td><td>Page needs login</td><td>Open #/book while logged out</td><td>Sent to Login with “Please login first.”</td><td class="ok">Pass</td><td>28</td></tr>
+</table>
+<figure class="small">
+  <img src="screenshots/28-login-required.png" alt="">
+  <figcaption><b>Figure 28 — Protected page.</b> Opening the Book page while logged out redirects to Login with “Please login first.” (<code>RequireRole</code> component); after logging in, the passenger is sent back to the page they wanted.</figcaption>
+</figure>
+
+<!-- ============================== 9 ============================== -->
+<h1 class="section">9. How to run the application</h1>
+<p>Full instructions are in <code>README.md</code>. Summary:</p>
+<table>
+  <tr><th style="width:5%">#</th><th style="width:30%">Step</th><th>Command / action</th></tr>
+  <tr><td>1</td><td>Install</td><td>Java 17+, Node.js 18+, PostgreSQL 14+ (Maven is included as <code>mvnw.cmd</code>)</td></tr>
+  <tr><td>2</td><td>Create the database</td><td>pgAdmin → Create Database <code>easybook</code> — or run <code>psql -U postgres -f easybook-backend/database/easybook-postgresql.sql</code></td></tr>
+  <tr><td>3</td><td>Set the DB password</td><td>In <code>application.properties</code> (<code>spring.datasource.password</code>), or set the <code>DB_PASSWORD</code> environment variable</td></tr>
+  <tr><td>4</td><td>Start the back end</td><td><code>cd easybook-backend</code> → <code>mvnw.cmd spring-boot:run</code> → API on http://localhost:8080/api</td></tr>
+  <tr><td>5</td><td>Start the front end</td><td><code>cd react-version</code> → <code>npm install</code> → <code>npm run dev</code> → open http://localhost:5173</td></tr>
+  <tr><td>6</td><td>Log in</td><td>Admin: <code>admin@easybook.rw</code> / <code>admin123</code> — Passenger: <code>passenger@easybook.rw</code> / <code>pass123</code></td></tr>
+  <tr><td>7</td><td>Run the tests</td><td><code>cd easybook-backend</code> → <code>mvnw.cmd test</code></td></tr>
+</table>
+
+<!-- ============================== 10 ============================== -->
+<h1 class="section">10. Limitations, future work and conclusion</h1>
+<h2>10.1 Limitations</h2>
+<ul>
+  <li><b>Update in the interface:</b> the API supports updating routes, bookings and users (PUT, proven by the automated tests), but the React interface does not yet have an “Edit” button for them.</li>
+  <li><b>Security:</b> passwords are checked on the server and stored as BCrypt hashes, but there is no session token: the React app remembers the logged-in user in the browser and sends ids. The API itself does not yet check who is calling.</li>
+  <li>No online payment and no choice of seat numbers.</li>
+</ul>
+<h2>10.2 Future work</h2>
+<ul>
+  <li>Edit forms for routes and bookings in React (using the existing PUT endpoints).</li>
+  <li>Spring Security with JWT tokens, so only admins can change routes and passengers can only see their own bookings.</li>
+  <li>Mobile Money payment, seat maps, e-mail or SMS tickets.</li>
+</ul>
+<h2>10.3 Conclusion</h2>
+<p>EasyBook meets the project requirements: a ReactJS interface with navigation, forms, state, events and a responsive design; a Spring Boot REST API with correct HTTP methods, JSON, validation and consistent error handling; four JPA entities with relationships and constraints; Spring Data JPA repositories; and a PostgreSQL database in which records are genuinely stored, retrieved and deleted, with changes immediately visible in the interface. The application has been tested with 13 automated tests and the manual test cases above, including invalid input.</p>
+
+</body>
+</html>
