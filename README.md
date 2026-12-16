@@ -1,94 +1,308 @@
-# EasyBook — Online Bus Tickets in Rwanda
+# EasyBook — Online Bus Ticket Booking for Rwanda
 
-One project, two separate frontends with the same pages, features and design:
+**Individual full-stack web application project** — ReactJS front end, Spring Boot REST API, Spring Data JPA, PostgreSQL.
 
-| Version | Folder | Open in browser |
-|---|---|---|
-| HTML5 + CSS + JavaScript | `html-version/` | http://localhost/easybook/html-version/ |
-| React | `react-version/` (built into `react-version/dist/`) | http://localhost/easybook/react-version/dist/ |
+**Student:** Aime Serge Tuyishime
 
-## Accounts
+---
 
-Choose **Passenger** or **Admin** on the Login page.
+## 1. Project definition
 
-| Role | Email | Password | What they can do |
-|---|---|---|---|
-| Admin | admin@easybook.rw | admin123 | Dashboard: add and remove routes, see and cancel all bookings, see passengers |
-| Passenger | passenger@easybook.rw | pass123 | Book tickets, see and cancel their own bookings |
+### Problem
+In Rwanda most passengers buy intercity bus tickets at the bus station. They have to arrive early and queue, and they cannot see routes, departure times or prices in advance. Bus company staff keep routes and bookings on paper or in separate files, so they cannot easily see how many seats were sold or how much money was made.
 
-New passengers can create their own account on the Register page.
+### Purpose
+EasyBook lets passengers see bus routes, book seats online and manage their bookings from a phone or computer. It gives bus company staff one dashboard to manage routes and see all bookings, passengers, revenue and customer messages.
 
-## Pages
+### Intended users
 
-| Page | Who | HTML file | React route |
-|---|---|---|---|
-| Home (routes from the admin, with search) | everyone | `index.html` | `#/` |
-| About | everyone | `about.html` | `#/about` |
-| Contact (form with checks) | everyone | `contact.html` | `#/contact` |
-| Login (Passenger / Admin) | everyone | `login.html` | `#/login` |
-| Register | everyone | `register.html` | `#/register` |
-| Book a Ticket | passenger | `book.html` | `#/book` |
-| My Bookings | passenger | `my-bookings.html` | `#/my-bookings` |
-| Admin Dashboard | admin | `admin.html` | `#/admin` |
-| Server time (PHP) | everyone | `datetime.php` | `#/server-time` |
-
-## Lab assessment checklist
-
-| Requirement | Where it is |
+| User | What they do |
 |---|---|
-| 1. Dynamic web pages | Routes, bookings, stats and the menu are built by JavaScript from saved data. The menu changes after login. Home has a live search. The booking total updates as you choose seats. The admin's new routes appear on Home immediately. |
-| 2. Responsive web pages | Layouts adapt to the screen (CSS grid, `@media (max-width: 800px)`). On phones the menu becomes a ☰ button, the dashboard sidebar moves to the top, and tables scroll sideways. |
-| 3. Form validations | Every form checks its fields and shows a red message under each wrong one: Register (name, Rwandan phone 07XXXXXXXX, email, unused email, password with letters and numbers, matching confirmation), Login, Book (route, date not in the past, 1-10 seats), Add Route (letters only, different towns, no duplicates, times like 06:00, price 500-50,000 RWF), Contact (message of at least 10 characters). |
-| 4. Attractive front end | Bus photo background, colour theme, cards that lift on hover, styled admin dashboard with stat tiles and tables. |
+| **Visitor** | Sees routes and prices, searches by town, sends a message on the Contact page, registers. |
+| **Passenger** | Logs in, books a ticket (route, date, departure time, seats), sees and cancels their own bookings. |
+| **Admin** (bus company staff) | Adds and removes routes, sees and cancels all bookings, sees passengers, reads and deletes messages, sees totals (routes, passengers, bookings, revenue). |
 
-## Where the data is kept
+### Scope
+- Included: accounts with two roles, routes, bookings, contact messages, admin dashboard, validation on both the front end and the back end.
+- Not included: online payment, seat maps and token-based security (see *Limitations*).
 
-Users, routes and bookings are saved in the browser's **localStorage** (keys start with `easybook_`), so no database is needed. Both versions use the same keys, so on the same browser and address they share data. To start again with only the demo data: F12 → Application → Local Storage → delete the `easybook_` keys.
+---
 
-Because everything is in the browser, this is fine for a class project but is not real security: anyone can read localStorage, and passwords are stored as plain text. A real site would check logins on a server (for example PHP + MySQL).
+## 2. Technologies
 
-## Folders
+| Layer | Technology |
+|---|---|
+| Front end | ReactJS 19 (functional components, JSX, hooks `useState`, `useEffect`, `useContext`), React Router 7 (`HashRouter`), Vite 6, plain CSS (responsive with CSS grid and media queries) |
+| Communication | `fetch` API, JSON request and response bodies, REST endpoints under `/api` |
+| Back end | Java 17, Spring Boot 4.0 (Spring Web MVC, Jackson), Jakarta Bean Validation, BCrypt password hashing (`spring-security-crypto`) |
+| Persistence | Spring Data JPA (Hibernate): 4 `@Entity` classes, 4 `JpaRepository` interfaces |
+| Database | PostgreSQL 18 (driver `org.postgresql:postgresql`) |
+| Tests | JUnit 5 + Spring MockMvc on an H2 in-memory database (13 tests) |
+| Build tools | Maven (wrapper included: `mvnw` / `mvnw.cmd`), npm |
+
+---
+
+## 3. Architecture
+
+```
+ React (Vite, port 5173)               Spring Boot (port 8080)                        PostgreSQL (port 5432)
+ ┌──────────────────────┐   fetch +   ┌──────────────────────────────────────────┐  JDBC  ┌───────────────────┐
+ │ pages/  components/  │ ──JSON───►  │ controller → service → repository (JPA)  │ ─────► │ database easybook │
+ │ api.js (all calls)   │ ◄──JSON───  │ dto/  entity/  exception/ (error JSON)   │ ◄───── │ 4 tables          │
+ └──────────────────────┘             └──────────────────────────────────────────┘        └───────────────────┘
+```
+
+- **Controller**: receives the HTTP request, validates the JSON body (`@Valid`), returns JSON and the right status code.
+- **Service**: business rules, e.g. a booking's time must be one of the route's departures, and the total (price × seats) is worked out by the server.
+- **Repository**: Spring Data JPA interfaces; no SQL is written by hand except one `@Query` for total revenue.
+- **GlobalExceptionHandler**: every error is returned in the same JSON shape, so React can show the message at the top of the form and each field error under its input.
+
+### Data model
+
+```
+users 1 ──── * bookings * ──── 1 routes          contact_messages
+```
+
+| Entity → table | Main fields | Mapping and constraints |
+|---|---|---|
+| `User` → `users` | id, name (`full_name`), phone, email, passwordHash, role, createdAt | `@Id @GeneratedValue(IDENTITY)`, unique email, `@Enumerated(EnumType.STRING)` role, password hash never sent in JSON (`@JsonIgnore`) |
+| `Route` → `routes` | id, origin, destination, departures, price | unique (origin, destination); `@Pattern` letters only; times like `06:00, 13:00`; `@Min(500) @Max(50000)` price |
+| `Booking` → `bookings` | id, user, route, travelDate, departureTime, seats, total, createdAt | `@ManyToOne` + `@JoinColumn` foreign keys to `users` and `routes`; date not in the past; 1–10 seats |
+| `ContactMessage` → `contact_messages` | id, name, email, text, sentAt | `@NotBlank`, `@Email`, `@Size(min = 10, max = 2000)` |
+
+The repositories in `repository/` extend `JpaRepository<Entity, Long>` and use derived queries such as `findByEmailIgnoreCase`, `existsByOriginIgnoreCaseAndDestinationIgnoreCase`, `findByUserIdOrderByTravelDateAscDepartureTimeAsc` and `countByRouteId`.
+
+---
+
+## 4. Folder structure
 
 ```
 WebTech/
-├── html-version/
-│   ├── index.html, about.html, contact.html, login.html, register.html
-│   ├── book.html, my-bookings.html, admin.html
-│   ├── datetime.php        PHP page: current server date and time
-│   ├── js/app.js           shared code: saved data, login, menu, form checks
-│   ├── images/photo1.png
-│   └── css/style.css
-└── react-version/
-    ├── src/
-    │   ├── components/     Header, Footer, Field (input + error), RequireRole (protects pages)
-    │   ├── pages/          Home, About, Contact, Login, Register, Book, MyBookings, AdminDashboard, ServerTime
-    │   ├── data.js         saved data and form checks
-    │   ├── AuthContext.jsx the logged-in user
-    │   ├── App.jsx         page routes
-    │   └── style.css
-    ├── public/datetime.php PHP that sends the server time as JSON
-    └── dist/               built app that Apache serves
+├── README.md                          this file
+├── docs/
+│   ├── EasyBook-Documentation.pdf     documentation with screenshots
+│   ├── EasyBook-Documentation.html    the same document (source of the PDF)
+│   └── screenshots/                   every screenshot used in the documentation
+├── easybook-backend/                  Spring Boot REST API
+│   ├── pom.xml
+│   ├── database/
+│   │   ├── easybook-postgresql.sql    creates the PostgreSQL database, tables and demo data
+│   │   └── easybook.sql               the same for MySQL / MariaDB (alternative)
+│   ├── postman/EasyBook.postman_collection.json
+│   └── src/
+│       ├── main/java/rw/easybook/
+│       │   ├── EasybookBackendApplication.java
+│       │   ├── entity/       User, Role, Route, Booking, ContactMessage
+│       │   ├── repository/   UserRepository, RouteRepository, BookingRepository, ContactMessageRepository
+│       │   ├── dto/          RegisterRequest, LoginRequest, BookingRequest, BookingResponse, UserUpdateRequest, StatsResponse
+│       │   ├── service/      UserService, RouteService, BookingService, ContactMessageService
+│       │   ├── controller/   Auth, Route, Booking, User, ContactMessage and Stats controllers
+│       │   ├── exception/    ApiError, GlobalExceptionHandler, custom exceptions (400/401/404/409)
+│       │   └── config/       WebConfig (CORS, BCrypt), DataSeeder (demo data)
+│       ├── main/resources/application.properties
+│       └── test/java/rw/easybook/EasybookApiTests.java
+├── react-version/                     ReactJS front end
+│   ├── package.json, vite.config.js, index.html
+│   └── src/
+│       ├── main.jsx, App.jsx          entry point and page routes
+│       ├── api.js                     every call to the Spring Boot API
+│       ├── AuthContext.jsx            the logged-in user, shared with all pages
+│       ├── data.js                    form validation rules and helpers
+│       ├── components/                Header, Footer, Field (input + error), RequireRole (protects pages)
+│       ├── pages/                     Home, About, Contact, Login, Register, Book, MyBookings, AdminDashboard
+│       └── style.css
+└── html-version/                      earlier static HTML/CSS/JS lab version (not part of this project)
 ```
 
-## Running through Apache (XAMPP)
+---
 
-1. Start **Apache** in the XAMPP Control Panel.
-2. `C:\xampp\htdocs\easybook` is a link to this `WebTech` folder, so Apache serves it directly.
-3. Open one of the URLs above.
+## 5. Requirements
 
-## Changing the React version
+| Software | Version | Check with |
+|---|---|---|
+| Java JDK | 17 or newer | `java -version` |
+| Node.js (includes npm) | 18 or newer (tested on 24) | `node -v` |
+| PostgreSQL (+ pgAdmin) | 14 or newer (tested on 18) | pgAdmin, or `psql --version` |
+
+Maven does **not** need to be installed: the project includes the Maven wrapper (`mvnw.cmd`).
+
+---
+
+## 6. Database setup (PostgreSQL)
+
+1. Start PostgreSQL (on Windows it normally runs as a service on port **5432**).
+2. Create the database, in **one** of these ways:
+   - **pgAdmin:** right-click *Databases* → *Create* → *Database…* → name it `easybook` → *Save*.
+     The tables and the demo data are created automatically the first time the back end starts.
+   - **SQL script** (creates the database, the tables and the demo data; also resets everything):
+     ```
+     psql -U postgres -f easybook-backend/database/easybook-postgresql.sql
+     ```
+3. Put your PostgreSQL user name and password in `easybook-backend/src/main/resources/application.properties`:
+   ```properties
+   spring.datasource.url=jdbc:postgresql://localhost:5432/easybook
+   spring.datasource.username=postgres
+   spring.datasource.password=${DB_PASSWORD:1234}
+   ```
+   `1234` is used when no `DB_PASSWORD` environment variable is set. Either replace `1234` with your own password, or set the variable before starting the back end (PowerShell: `$env:DB_PASSWORD="yourPassword"`).
+
+`spring.jpa.hibernate.ddl-auto=update` makes Hibernate create any missing tables from the `@Entity` classes and keep the existing data.
+
+### Tables
+
+| Table | Columns |
+|---|---|
+| `users` | id (PK), full_name, phone, email (unique), password_hash, role (`ADMIN` / `PASSENGER`), created_at |
+| `routes` | id (PK), origin, destination, departures, price; unique (origin, destination) |
+| `bookings` | id (PK), user_id (FK → users), route_id (FK → routes), travel_date, departure_time, seats, total_price, created_at |
+| `contact_messages` | id (PK), name, email, text, sent_at |
+
+---
+
+## 7. How to run
+
+Start the **back end first**, then the front end, each in its own terminal.
+
+### 7.1 Back end (Spring Boot)
+
+```
+cd easybook-backend
+mvnw.cmd spring-boot:run          (Windows PowerShell / CMD)
+./mvnw spring-boot:run            (Git Bash, macOS, Linux)
+```
+
+Wait for `Started EasybookBackendApplication`. The API is at **http://localhost:8080/api**. To check it, open http://localhost:8080/api/routes in a browser: it shows the routes as JSON.
+
+### 7.2 Front end (React)
 
 ```
 cd react-version
-npm run dev      # live preview while editing (http://localhost:5173)
-npm run build    # updates dist/ so Apache shows the changes
+npm install                       (first time only)
+npm run dev
 ```
 
-## HTTP status codes (F12 → Network → reload)
+Open **http://localhost:5173** in the browser.
 
-| Request | Status |
+The front end calls `http://localhost:8080/api` by default. To use another address, create `react-version/.env` containing `VITE_API_URL=http://host:port/api`.
+
+### 7.3 Demo accounts
+
+Created automatically on first start (or by the SQL script):
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@easybook.rw | admin123 |
+| Passenger | passenger@easybook.rw | pass123 |
+
+On the Login page, choose **Passenger** or **Admin** first. New passengers can create an account on the Register page.
+
+### 7.4 Automated tests
+
+```
+cd easybook-backend
+mvnw.cmd test
+```
+
+Expected result: `Tests run: 13, Failures: 0, Errors: 0` and `BUILD SUCCESS`. The tests use an H2 in-memory database, so PostgreSQL does not need to be running and the real data is not touched.
+
+---
+
+## 8. REST API
+
+Base URL: `http://localhost:8080/api`. All request and response bodies are JSON.
+
+| Resource | Method | URL | Body | Success |
+|---|---|---|---|---|
+| Auth | POST | `/auth/register` | `{name, phone, email, password}` | 201 + user |
+| | POST | `/auth/login` | `{email, password, role}` | 200 + user |
+| Routes | GET | `/routes` (optional `?search=huye`) | | 200 + list |
+| | GET | `/routes/{id}` | | 200 |
+| | POST | `/routes` | `{from, to, departures, price}` | 201 + route |
+| | PUT | `/routes/{id}` | `{from, to, departures, price}` | 200 + route |
+| | DELETE | `/routes/{id}` | | 204 |
+| Bookings | GET | `/bookings` (optional `?userId=2`) | | 200 + list |
+| | GET | `/bookings/{id}` | | 200 |
+| | POST | `/bookings` | `{userId, routeId, date, time, seats}` | 201 + booking with `total` |
+| | PUT | `/bookings/{id}` | `{routeId, date, time, seats}` | 200 + booking |
+| | DELETE | `/bookings/{id}` | | 204 |
+| Users | GET | `/users` (optional `?role=passenger`) | | 200 + list (no passwords) |
+| | GET / POST / PUT / DELETE | `/users`, `/users/{id}` | | 200 / 201 / 200 / 204 |
+| Messages | GET / POST | `/messages` | `{name, email, text}` | 200 / 201 |
+| | DELETE | `/messages/{id}` | | 204 |
+| Stats | GET | `/stats` | | 200 + `{routes, passengers, bookings, revenue}` |
+
+### Error responses
+
+Every error has the same JSON shape:
+
+```json
+{
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Please correct the highlighted fields.",
+  "errors": { "seats": "Choose between 1 and 10 seats." },
+  "path": "/api/bookings",
+  "timestamp": "2026-12-16T10:45:36"
+}
+```
+
+| Status | When |
 |---|---|
-| Every page (`index.html`, `about.html`, …, `datetime.php`) | **200 OK** |
-| `css/style.css` on a normal reload | **200 OK** or **304 Not Modified** (cached) |
-| A page that does not exist | **404 Not Found** |
-| React: changing pages | no new request (React changes the page in the browser) |
+| 400 Bad Request | invalid field, broken JSON, wrong type in the URL |
+| 401 Unauthorized | wrong email, password or role at login |
+| 404 Not Found | no record with that id |
+| 409 Conflict | email already used, route already exists, removing a route or user that still has bookings |
+
+A Postman collection with every request is in `easybook-backend/postman/`.
+
+---
+
+## 9. Features and where to find them
+
+| Requirement | Implementation |
+|---|---|
+| Navigation | Header menu changes with the role (visitor / passenger / admin); ☰ menu on phones; admin sidebar |
+| JPA entities | `entity/User.java`, `Route.java`, `Booking.java`, `ContactMessage.java` |
+| Repositories | `repository/*Repository.java` (Spring Data JPA) |
+| REST endpoints | `controller/*Controller.java` |
+| **Create** | Register (POST `/auth/register`), book a ticket (POST `/bookings`), add a route (POST `/routes`), Contact form (POST `/messages`) |
+| **Read** | Home routes and search, My Bookings, admin dashboard tables and stats (GET) |
+| **Update** | PUT `/routes/{id}`, PUT `/bookings/{id}`, PUT `/users/{id}` in the REST API, covered by the automated tests |
+| **Delete** | Cancel a booking (passenger and admin), remove a route, delete a message (DELETE) |
+| Form validation | Every form checks its fields in React first (`data.js`), and the server checks them again (Bean Validation) |
+| User feedback | Green success messages, red error messages at the top of forms, red text under each wrong field, "Loading…" states, confirmation before deleting, a clear message when the back end is not running |
+| Responsive layout | CSS grid + `@media (max-width: 800px)`; tables scroll sideways on phones |
+
+---
+
+## 10. Testing
+
+**Automated: 13 JUnit + MockMvc tests in `EasybookApiTests.java`**
+
+| Test | What it checks |
+|---|---|
+| `listsTheDemoRoutes` | GET `/routes` returns the seeded routes |
+| `routeCrudWorks` | create → read → update → delete a route |
+| `bookingCrudWorks` | create → read → update → delete a booking; total = price × seats; a route with bookings cannot be removed (409) |
+| `registerThenLogin` | a new passenger can register and then log in; the password hash is never returned |
+| `rejectsInvalidRoute` | bad town names, bad times, price out of range → 400 with an error for each field |
+| `rejectsDuplicateRoute` | the same route twice → 409 |
+| `rejectsInvalidRegistration` | bad name, phone, email, password without numbers → 400 |
+| `rejectsUsedEmail` | email already registered → 409 |
+| `rejectsWrongPasswordAndWrongRole` | wrong password, or wrong role at login → 401 |
+| `rejectsInvalidBooking` | date in the past, wrong number of seats → 400 |
+| `rejectsTimeTheRouteDoesNotHave` | departure time the route does not offer → 400 |
+| `rejectsBrokenJsonAndUnknownIds` | broken JSON or text id → 400, unknown id → 404 |
+| `savesContactMessageAndRejectsShortOne` | message saved; too-short message → 400 |
+
+**Manual end-to-end tests** with screenshots are in `docs/EasyBook-Documentation.pdf`.
+
+---
+
+## 11. Limitations and future work
+
+- Login checks the password on the server (BCrypt), but there is no session token: the React app keeps the logged-in user in `localStorage` and sends ids. A production version would add Spring Security with JWT, so that only admins can change routes and passengers can only see their own bookings.
+- No online payment (for example MTN Mobile Money) and no seat-number selection yet.
+- The update (PUT) endpoints are not yet used by an "Edit" button in the React interface.
+#   e a s y b o o k f u l l s t u c k  
+ 
