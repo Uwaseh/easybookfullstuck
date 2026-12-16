@@ -1,4 +1,4 @@
-## EasyBook — Online Bus Ticket Booking for Rwanda##
+##EasyBook — Online Bus Ticket Booking for Rwanda##
 
 **Individual full-stack web application project** — ReactJS front end, Spring Boot REST API, Spring Data JPA, PostgreSQL.
 
